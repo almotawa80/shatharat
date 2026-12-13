@@ -1629,12 +1629,12 @@ function wrap(c,text,maxW){var words=String(text).split(/\s+/),lines=[],cur='';w
 function drawCard(cv,x,tplId,sizeId,opt){
   var S0=SIZES.find(function(s){return s[0]===sizeId})||SIZES[0],W=S0[2],H=S0[3];cv.width=W;cv.height=H;
   var c=cv.getContext('2d'),K=opt.K||palOf(tplId),F=CFONTS[opt.font||0]||CFONTS[0];
-  var b=paintBg(c,tplId,W,H,K),bx=b[0],by=b[1],bw=b[2],bh=b[3];
+  var b=paintBg(c,tplId,W,H,K),bx=b[0],by=b[1],bw=b[2],bh=b[3],CX=bx+bw/2;
   c.textAlign='center';c.textBaseline='middle';c.direction='rtl';
   var labH=0;
   if(opt.label!==false){labH=W*0.05;c.fillStyle=K.acc;c.font='600 '+Math.round(W*0.04)+'px "Reem Kufi", sans-serif';
-    var lab=KLAB[x.kind]||'حِكمة';c.fillText(lab,W/2,by+labH*0.5);
-    var lw=c.measureText(lab).width;c.fillRect(W/2+lw/2+18,by+labH*0.5-1,W*0.08,2);c.fillRect(W/2-lw/2-18-W*0.08,by+labH*0.5-1,W*0.08,2)}
+    var lab=KLAB[x.kind]||'حِكمة';c.fillText(lab,CX,by+labH*0.5);
+    var lw=c.measureText(lab).width;c.fillRect(CX+lw/2+18,by+labH*0.5-1,W*0.08,2);c.fillRect(CX-lw/2-18-W*0.08,by+labH*0.5-1,W*0.08,2)}
   var nameSize=Math.round(W*0.052),siteSize=Math.round(W*0.024);
   var footH=nameSize*1.6+(opt.site?siteSize*2:0);
   var showNote=opt.note&&x.note,noteSize=Math.round(W*0.03),noteLines=[];
@@ -1656,18 +1656,18 @@ function drawCard(cv,x,tplId,sizeId,opt){
   var JT=0;lines.forEach(function(l){JT=Math.max(JT,c.measureText(l).width)});
   var sp=c.measureText(' ').width;
   lines.forEach(function(l,i){var ws=l.split(' '),n=ws.length;
-    if(i===lines.length-1||n<2||lines.length<2){c.fillText(l,W/2,y);y+=lh;return}
+    if(i===lines.length-1||n<2||lines.length<2){c.fillText(l,CX,y);y+=lh;return}
     var wd=ws.map(function(w){return c.measureText(w).width}),nat=wd.reduce(function(a,b){return a+b},0)+sp*(n-1),gap=sp+(JT-nat)/(n-1);
-    if(gap>sp+size*1.1){c.fillText(l,W/2,y);y+=lh;return}
-    var x=W/2+JT/2;c.textAlign='right';ws.forEach(function(w,k){c.fillText(w,x,y);x-=wd[k]+gap});c.textAlign='center';y+=lh});
+    if(gap>sp+size*1.1){c.fillText(l,CX,y);y+=lh;return}
+    var x=CX+JT/2;c.textAlign='right';ws.forEach(function(w,k){c.fillText(w,x,y);x-=wd[k]+gap});c.textAlign='center';y+=lh});
   var ny=bottom+noteSize*0.5;
-  if(showNote){c.fillStyle=K.sub;c.font=noteSize+'px "IBM Plex Sans Arabic", sans-serif';noteLines.forEach(function(l){ny+=noteSize*0.8;c.fillText(l,W/2,ny);ny+=noteSize*0.8})}
+  if(showNote){c.fillStyle=K.sub;c.font=noteSize+'px "IBM Plex Sans Arabic", sans-serif';noteLines.forEach(function(l){ny+=noteSize*0.8;c.fillText(l,CX,ny);ny+=noteSize*0.8})}
   var fy=by+bh-footH+nameSize*0.8;
   c.fillStyle=K.acc;c.font='700 '+nameSize+'px "Aref Ruqaa", serif';
   var nm=father();while(c.measureText(nm).width>bw&&nameSize>20){nameSize-=2;c.font='700 '+nameSize+'px "Aref Ruqaa", serif'}
-  c.fillText(nm,W/2,fy);
-  var nw=c.measureText(nm).width/2+22;diamond(c,W/2+nw,fy+4,7,9);c.fill();diamond(c,W/2-nw,fy+4,7,9);c.fill();
-  if(opt.site){c.fillStyle=K.sub;c.font=siteSize+'px "IBM Plex Sans Arabic", sans-serif';c.fillText(siteName()+'  ·  shatharaat.com',W/2,fy+nameSize*0.9+siteSize)}
+  c.fillText(nm,CX,fy);
+  var nw=c.measureText(nm).width/2+22;diamond(c,CX+nw,fy+4,7,9);c.fill();diamond(c,CX-nw,fy+4,7,9);c.fill();
+  if(opt.site){c.fillStyle=K.sub;c.font=siteSize+'px "IBM Plex Sans Arabic", sans-serif';c.fillText(siteName()+'  ·  shatharaat.com',CX,fy+nameSize*0.9+siteSize)}
 }
 /* ---------- the five card designs: calm ivory pages with one quiet motif each (quote mark, Andalusian arch, star, desert, Sadu) ---------- */
 TPL=[
@@ -1762,12 +1762,15 @@ CFONTS=CFONTS.slice(0,5);if(!(ST.font<CFONTS.length))ST.font=0;
 /* ---------- picture card backgrounds (text-free art made in ChatGPT): the top and bottom ornaments keep their scale and the plain middle stretches, so one picture fits every card size ---------- */
 var CIMG={},CIP={n:'عاجي',a:'#f9f2e7',c:'#b49762',ink:'#1f2523',acc:'#143a30',sub:'#6a5a44'};
 /* [id, name, picture, palette, where the top ornament ends, where the bottom ornament starts] as fractions of the picture's height */
-var CIMGS=[['qalam','قلم','img/cards/qalam.jpg',CIP,.17,.88],['mishkat','مشكاة','img/cards/mishkat.jpg',CIP,.26,.88],['rawda','روضة','img/cards/rawda.jpg',CIP,.14,.85],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead3',c:'#b8892b',ink:'#2a1f16',acc:'#8a2418',sub:'#6f5a44'},.12,.88]];
+var CIMGS=[['qalam','قلم','img/cards/qalam.jpg',CIP,.17,.88],['mishkat','مشكاة','img/cards/mishkat.jpg',CIP,.26,.88],['rawda','روضة','img/cards/rawda.jpg',CIP,.14,.85],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead3',c:'#b8892b',ink:'#2a1f16',acc:'#8a2418',sub:'#6f5a44'},.12,.88],['ebru','إبرو','img/cards/ebru.jpg',{n:'إبرو',a:'#f3e6c4',c:'#b8892b',ink:'#13261e',acc:'#6b4a0e',sub:'#5a5038'},0,0,[.2,.13,.62,.5]],['waha','واحة','img/cards/waha.jpg',{n:'واحة',a:'#f1e2c3',c:'#b8892b',ink:'#13261e',acc:'#6b4a0e',sub:'#5a5038'},0,0,[.3,.17,.62,.46]],['mashrabiya','مشربية','img/cards/mashrabiya.jpg',{n:'عصر',a:'#f0d9a8',c:'#a8742c',ink:'#2a1a0c',acc:'#7a2a12',sub:'#5e4630'},0,0,[.22,.14,.7,.42]]];
 function cimgLoad(){CIMGS.forEach(function(d){if(CIMG[d[0]])return;var im=new Image();im.onload=function(){THC={};if(ST.x&&$('#cardimg')){thumbs();redraw(true)}};im.src=d[2];CIMG[d[0]]=im})}
 CIMGS.forEach(function(d){TPL.push({id:d[0],name:d[1],pals:[d[3]]})});
 var _paintPremium=paintPremium;paintPremium=function(c,id,W,H,K){
   if(!CIMGS.some(function(d){return d[0]===id}))return _paintPremium(c,id,W,H,K);
   var d=CIMGS.filter(function(d){return d[0]===id})[0],im=CIMG[id],ft=d[4],fb=d[5];c.fillStyle=K.a;c.fillRect(0,0,W,H);
+  if(d[6]){/* a picture with no plain middle: cover the card and keep the quote in the picture's calm area */
+    var bx=d[6],ox=0,oy=0,dw=W,dh=H;if(im&&im.complete&&im.naturalWidth){var sc=Math.max(W/im.naturalWidth,H/im.naturalHeight);dw=im.naturalWidth*sc;dh=im.naturalHeight*sc;ox=(W-dw)/2;oy=(H-dh)/2;c.drawImage(im,ox,oy,dw,dh)}
+    var x0=Math.max(W*.1,ox+dw*bx[0]),x1=Math.min(W*.9,ox+dw*(bx[0]+bx[2]));return [x0,oy+dh*bx[1],x1-x0,dh*bx[3]]}
   var nh=W/1092*1440;
   if(im&&im.complete&&im.naturalWidth){var iw=im.naturalWidth,ih=im.naturalHeight,s=W/iw,et=ih*Math.max(.25,ft+.02),eb=ih*Math.max(.25,1-fb+.02);nh=ih*s;
     c.drawImage(im,0,0,iw,et,0,0,W,et*s);c.drawImage(im,0,ih-eb,iw,eb,0,H-eb*s,W,eb*s);c.drawImage(im,0,et,iw,ih-et-eb,0,et*s-1,W,H-(et+eb)*s+2)}
