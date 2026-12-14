@@ -352,7 +352,7 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;bor
 .votd q{animation:rise .6s ease both}
 @keyframes rise{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-.page{padding-top:18px;min-height:60vh}
+.page{padding-top:28px;min-height:60vh}
 .phead{text-align:center;margin:6px 0 16px}.phead h1{font-family:var(--f-display);color:var(--madder);font-size:clamp(1.9rem,6vw,2.5rem);margin:0;line-height:1.3}.phead p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
 .fseg{display:flex;justify-content:center;margin:0 auto 14px;width:max-content;max-width:100%}
 .flash{position:relative;max-width:720px;margin:0 auto;padding:40px 28px 30px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);text-align:center;overflow:hidden}
@@ -539,7 +539,7 @@ h2.rel{font-family:var(--f-display);color:var(--madder);text-align:center;margin
 .flbar .btn.ic svg{width:22px;height:22px}
 .flash.rise{animation:fRise .45s cubic-bezier(.2,.8,.2,1) backwards}
 @media (max-width:760px){
-  .fpage{padding-top:10px;min-height:0}
+  .fpage{padding-top:34px;min-height:0}
   .fpage .phead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .fpage .fseg{margin:0 auto 10px}
   .fpage .fstack{margin:0 auto 38px}
@@ -1552,6 +1552,8 @@ function lens(){
    else{app.style.transform='';if(un){ux(W*0.3);sh.style.opacity='.35'}setTimeout(clean,250)}},{passive:true});
  document.addEventListener('touchcancel',function(){if(on&&lock===1)clean();on=0},{passive:true});
 })();
+/* we restore scroll ourselves; Safari's own restore painted the old page at the new offset for a moment before the back motion */
+try{history.scrollRestoration='manual'}catch(e){}
 var VSTACK=[];function snap(){VSTACK.push({view:S.view,topic:S.topic,kind:S.kind,sid:S.sid,q:S.q,y:window.scrollY});if(VSTACK.length>30)VSTACK.shift()}
 function nav(v,h,nosnap){
   if(!nosnap)snap();S.view=v;S.edit=null;S.hn=(S.hn||0)+1;try{history.pushState({v:v},'',v==='home'?location.pathname+location.search:'#'+(h||v))}catch(e){}
@@ -2123,7 +2125,7 @@ function designView(){
   if(!ST.x||!byId(ST.x.id))dSet(ofDay()||real()[0]);
   if(!ST.x)return topbar()+'<div class="wrap page">'+pageHead('صمّم','')+'<div class="empty">لا توجد شذرات بعد.</div></div>'+bbar();
   var nf2=Object.keys(S.fav||{}).filter(function(k){return S.fav[k]&&byId(k)}).length;
-  return topbar()+'<div class="wrap page design">'+pageHead('صمّم بطاقتك','اختر الشذرة، ثم الزخرفة والألوان والخط، وأرسلها صورة.')
+  return topbar()+'<div class="wrap page design">'+pageHead('تصميم بطاقتك','اختر الشذرة، ثم الزخرفة والألوان والخط، وأرسلها صورة.')
    +'<section class="dpick"><div class="dnow" id="dnow">'+dNowHtml()+'</div>'
    +'<div class="drow"><button class="chip" data-act="dsrc" data-v="day">'+ICO.star+'شذرة اليوم</button><button class="chip" data-act="dsrc" data-v="rand">'+ICO.dice+'غيرها</button>'+(nf2?'<button class="chip" data-act="dsrc" data-v="fav">'+ICO.bm+'من مفضلتي</button>':'')+'</div>'
    +'<label class="dsearch">'+ICO.search+'<input id="dq" type="search" placeholder="ابحث عن شذرة لتصميمها" value="'+esc(S.dq)+'" aria-label="ابحث عن شذرة" enterkeyhint="search"></label><div class="dres" id="dres">'+dResHtml()+'</div></section>'
