@@ -295,7 +295,7 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;bor
 .dstudio .pv img{max-height:640px}
 @media (max-width:760px){.dstudio{height:auto;border-radius:18px;grid-template-rows:auto auto auto;grid-template-areas:"pv" "ctl" "bar";padding:12px}.dstudio .pv img{max-height:56vh}.dstudio .spane{height:auto;min-height:188px}}
 /* phones: the card stays in view (smaller) while the options scroll under it */
-@media (max-width:760px){.dstudio{overflow:visible}.dstudio .pv{position:sticky;top:calc(var(--tb) + env(safe-area-inset-top,0px) + 4px);z-index:4;box-shadow:0 10px 18px -14px rgba(0,0,0,.45)}.dstudio .pv img{max-height:40vh}}
+@media (max-width:760px){.dstudio{overflow:visible}.dstudio .pv{position:sticky;top:calc(var(--tb) + var(--sat,0px) + 4px);z-index:4;box-shadow:0 10px 18px -14px rgba(0,0,0,.45)}.dstudio .pv img{max-height:40vh}}
 
 
 /* sticky top bar */
@@ -423,8 +423,16 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;bor
 @media (max-width:520px){.tv-grid .tgrid{grid-template-columns:repeat(2,1fr)}.tv-grid .tcard{grid-template-columns:none;padding:14px 8px 12px}.tv-grid .tcard q{grid-column:auto;text-align:center}}
 /* header: carry the colour behind the status bar; a thin Sadu edge on inner pages */
 html{background:var(--hero-bg)}
-.topbar:not(.home)::after{content:"";position:absolute;inset-inline:0;bottom:-13px;height:12px;background:url(img/sadu-band.jpg) repeat-x 0 50%/auto 100%;pointer-events:none}
-.topbar:not(.home){border-bottom:0}
+/* one Sadu band, part of the sticky header on every page (the hero no longer draws its own), so it never doubles up or slides under the side rail */
+.topbar{border-bottom:0}
+.topbar::after{content:"";position:absolute;inset-inline:0;bottom:-16px;height:16px;background:url(img/sadu-band.jpg) repeat-x 0 50%/auto 100%;pointer-events:none}
+.hero>.sadu:first-child{display:none!important}
+.hero-in{padding-top:26px}.hero.slim .ttl{padding-top:26px!important}
+/* installed app: the header runs under the status bar. With the side rail (wide screens) the clock sits over the rail column, so the header only needs a small top inset */
+:root{--sat:env(safe-area-inset-top,0px)}
+@media (min-width:761px) and (min-height:501px){:root{--sat:min(env(safe-area-inset-top,0px),28px)}
+ .bbar{top:calc(var(--tb) + var(--sat) + 16px)!important;padding-top:16px!important}}
+.topbar{padding-top:calc(8px + var(--sat))!important}
 /* topics: rows fill the line, no empty cells */
 .tgrid{display:flex!important;flex-wrap:wrap}
 .tgrid>.tcard{flex:1 1 400px}
@@ -594,7 +602,7 @@ h2.rel{font-family:var(--f-display);color:var(--madder);text-align:center;margin
 .mtheme,.mfs{background:var(--grow)!important}
 @keyframes shUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:760px){.tsheet{width:auto;margin:0 10px calc(10px + env(safe-area-inset-bottom,0px));border-radius:30px;padding-bottom:16px;flex:1}}
-.filters{top:calc(var(--tb) + env(safe-area-inset-top,0px))}
+.filters{top:calc(var(--tb) + var(--sat,0px))}
 .tile{transition:transform .18s ease,box-shadow .18s ease}
 .tile:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(60,40,20,.04),0 16px 30px -16px rgba(60,40,20,.35)}
 .tile .body{position:relative}
