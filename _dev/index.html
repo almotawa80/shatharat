@@ -648,6 +648,8 @@ footer .sadu{height:14px;background-size:28px 14px;margin-inline:0;border-radius
 .about .abox p{margin:0 0 6px;color:var(--ink)}
 .ause{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}.ause li{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.ause b{color:var(--madder);font-family:var(--f-display);font-size:1.15rem}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@keyframes vbo{to{opacity:0;transform:translateY(18px) scale(.985)}}@keyframes vbn{from{opacity:0;transform:scale(.985)}}
+html.vback::view-transition-old(root){animation:vbo .24s ease both}html.vback::view-transition-new(root){animation:vbn .3s cubic-bezier(.2,.7,.2,1) both}
 /* full-screen browse */
 .reelb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--madder);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}.reelb svg{width:20px;height:20px}
 html.reeling,html.reeling body{overflow:hidden}
@@ -1444,7 +1446,12 @@ function nav(v,h,nosnap){
   go();
 }
 function tset(h){var v=decodeURIComponent(h.slice(2));S.view='topic';S._pv='topic';if(v==='tarfa'){S.topic='';S.kind='tarfa'}else{S.topic=v;S.kind=''}S.shown=24}
-window.addEventListener('popstate',function(){S.hn=Math.max(0,(S.hn||0)-1);var back=VSTACK.pop();setTimeout(function(){if(back&&back.y)window.scrollTo(0,back.y)},0);var h=location.hash.slice(1);if(/^t\//.test(h)){tset(h);render();window.scrollTo(0,0)}else if(/^s\//.test(h)){S.view='say';S.sid=h.slice(2);render();window.scrollTo(0,0)}else if(VIEWS[h]){S.view=h;render();window.scrollTo(0,0)}else if(!h&&S.view!=='home'&&S.view!=='admin'){S.view='home';render()}});
+window.addEventListener('popstate',function(){S.hn=Math.max(0,(S.hn||0)-1);var back=VSTACK.pop();
+  var go=function(){var h=location.hash.slice(1);if(/^t\//.test(h)){tset(h);render();window.scrollTo(0,0)}else if(/^s\//.test(h)){S.view='say';S.sid=h.slice(2);render();window.scrollTo(0,0)}else if(VIEWS[h]){S.view=h;render();window.scrollTo(0,0)}else if(!h&&S.view!=='home'&&S.view!=='admin'){S.view='home';render()}
+    if(back&&back.y)window.scrollTo(0,back.y)};
+  /* going back gets its own soft motion; the swipe-back gesture switches startViewTransition off while it runs */
+  if(document.startViewTransition&&!RM){try{var de=document.documentElement;de.classList.add('vback');var vt=document.startViewTransition(go),done=function(){de.classList.remove('vback')};vt.finished.then(done,done);return}catch(e){document.documentElement.classList.remove('vback')}}
+  go();setTimeout(function(){if(back&&back.y)window.scrollTo(0,back.y)},0)});
 function viewHtml(){return S.view==='admin'?adminView():S.view==='login'?loginView():S.view==='flash'?flashView():S.view==='quiz'?quizView():S.view==='design'?designView():S.view==='fav'?favView():S.view==='topics'?topicsView():S.view==='topic'?topicView():S.view==='about'?aboutView():S.view==='say'?sayView():homeView()}
 function render(){
   if(!S.ready)return;
