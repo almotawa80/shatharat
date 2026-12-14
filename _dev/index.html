@@ -1762,9 +1762,9 @@ CFONTS=CFONTS.slice(0,5);if(!(ST.font<CFONTS.length))ST.font=0;
 /* ---------- picture card backgrounds (text-free art made in ChatGPT): the top and bottom ornaments keep their scale and the plain middle stretches, so one picture fits every card size ---------- */
 var CIMG={},CIP={n:'عاجي',a:'#f9f2e7',c:'#b49762',ink:'#1f2523',acc:'#143a30',sub:'#6a5a44'};
 /* [id, name, picture, palette, where the top ornament ends, where the bottom ornament starts] as fractions of the picture's height */
-var CIMGS=[['qalam','قلم','img/cards/qalam.jpg',CIP,.17,.88],['mishkat','مشكاة','img/cards/mishkat.jpg',CIP,.26,.88],['rawda','روضة','img/cards/rawda.jpg',CIP,.14,.85],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead3',c:'#b8892b',ink:'#2a1f16',acc:'#8a2418',sub:'#6f5a44'},.12,.88],['muqarnas2','مقرنص','img/cards/muqarnas2.jpg',CIP,.3,.81]];
+var CIMGS=[['andalus','أندلسي','img/cards/andalus.jpg',{n:'عاجي',a:'#fcf0da',c:'#a8822f',ink:'#22201a',acc:'#8a6a28',sub:'#6f6553'},.33,.9],['qalam','قلم','img/cards/qalam.jpg',CIP,.17,.88],['mishkat','مشكاة','img/cards/mishkat.jpg',CIP,.26,.88],['rawda','روضة','img/cards/rawda.jpg',CIP,.14,.85],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead3',c:'#b8892b',ink:'#2a1f16',acc:'#8a2418',sub:'#6f5a44'},.12,.88],['muqarnas2','مقرنص','img/cards/muqarnas2.jpg',CIP,.3,.81]];
 function cimgLoad(){CIMGS.forEach(function(d){if(CIMG[d[0]])return;var im=new Image();im.onload=function(){THC={};if(ST.x&&$('#cardimg')){thumbs();redraw(true)}};im.src=d[2];CIMG[d[0]]=im})}
-CIMGS.forEach(function(d){TPL.push({id:d[0],name:d[1],pals:[d[3]]})});
+CIMGS.forEach(function(d){var t=TPL.filter(function(t){return t.id===d[0]})[0];if(t){t.name=d[1];t.pals=[d[3]]}else TPL.push({id:d[0],name:d[1],pals:[d[3]]})});
 var _paintPremium=paintPremium;paintPremium=function(c,id,W,H,K){
   if(!CIMGS.some(function(d){return d[0]===id}))return _paintPremium(c,id,W,H,K);
   var d=CIMGS.filter(function(d){return d[0]===id})[0],im=CIMG[id],ft=d[4],fb=d[5];c.fillStyle=K.a;c.fillRect(0,0,W,H);
