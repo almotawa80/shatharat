@@ -1,4 +1,5 @@
-/* Shatharat: likes + admin edits on Cloudflare Workers + D1.
+/* Shatharat: likes + admin edits + anonymous visit counts + reader reports on Cloudflare Workers + D1.
+   Visit counts keep no IP address: only the day, a random device id, the country code, the referrer family and totals.
    Needs a D1 binding named DB and a Secret named ADMIN_KEY (the admin password). No personal data is stored. */
 const ORIGINS = ['https://shatharaat.com', 'https://www.shatharaat.com'];
 const SID = /^[a-z][a-z0-9]{1,24}$/, DEV = /^[a-z0-9]{16,40}$/;
@@ -24,6 +25,16 @@ function same(a, b) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return d === 0;
 }
+const dayOf = (ms) => new Date(ms + 3 * 3600e3).toISOString().slice(0, 10); // Kuwait day
+const REFS = [['whatsapp', /whatsapp|wa\.me/], ['instagram', /instagram/], ['google', /google\./], ['x', /(^|\.)t\.co$|twitter|(^|\.)x\.com$/], ['telegram', /t\.me|telegram/], ['facebook', /facebook|fb\./], ['snapchat', /snapchat/], ['tiktok', /tiktok/], ['bing', /bing\./]];
+function refOf(h) {
+  h = String(h || '').toLowerCase().slice(0, 80);
+  if (!h || /shatharaat\.com$/.test(h)) return 'direct';
+  for (const [n, re] of REFS) if (re.test(h)) return n;
+  return 'other';
+}
+const EVK = ['say', 'topic', 'share', 'q', 'q0'];
+const RKINDS = ['typo', 'dup', 'topic', 'bad', 'other'];
 const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
 async function isAdmin(req, env, key) {
@@ -76,6 +87,37 @@ export default {
         const edits = e.results.map(row => ({ id: row.id, op: row.op, data: row.data ? JSON.parse(row.data) : null }));
         return json(req, { edits, settings }, 200, { 'Cache-Control': 'no-cache' });
       }
+      if (req.method === 'POST' && path === '/hit') {
+        const b = await req.json().catch(() => ({}));
+        const vid = String(b.dev || '');
+        if (!DEV.test(vid)) return json(req, { error: 'bad input' }, 400);
+        const nowMs = Date.now(), day = dayOf(nowMs), now = Math.floor(nowMs / 1000);
+        const cc = str((req.cf && req.cf.country) || '', 2).toUpperCase() || 'XX';
+        const views = Math.min(Math.max(parseInt(b.views, 10) || 0, 0), 200), secs = Math.min(Math.max(parseInt(b.secs, 10) || 0, 0), 3600);
+        const stmts = [
+          env.DB.prepare('INSERT INTO hits (day, vid, cc, ref, dev, pwa, views, secs, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day, vid) DO UPDATE SET views = views + excluded.views, secs = MIN(secs + excluded.secs, 14400), pwa = MAX(pwa, excluded.pwa), ts = excluded.ts')
+            .bind(day, vid, cc, refOf(b.ref), b.d === 'd' ? 'd' : 'm', b.pwa ? 1 : 0, views, secs, now),
+          env.DB.prepare('INSERT OR IGNORE INTO seen (vid, day) VALUES (?, ?)').bind(vid, day),
+        ];
+        const ev = Array.isArray(b.ev) ? b.ev.slice(0, 30) : [];
+        for (const e of ev) {
+          const k = String((e && e[0]) || ''), v = str(e && e[1], 60);
+          if (!EVK.includes(k) || !v) continue;
+          stmts.push(env.DB.prepare('INSERT INTO events (day, k, v, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, k, v) DO UPDATE SET n = n + 1').bind(day, k, v));
+        }
+        await env.DB.batch(stmts);
+        return json(req, { ok: true });
+      }
+      if (req.method === 'POST' && path === '/report') {
+        const b = await req.json().catch(() => ({}));
+        const sid = String(b.sid || ''), kind = String(b.kind || '');
+        if (!SID.test(sid) || !RKINDS.includes(kind)) return json(req, { error: 'bad input' }, 400);
+        const now = Math.floor(Date.now() / 1000);
+        const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE ts >= ?').bind(now - 86400).first();
+        if (c && c.n >= 300) return json(req, { error: 'limit' }, 429);
+        await env.DB.prepare('INSERT INTO reports (sid, kind, note, ts) VALUES (?, ?, ?, ?)').bind(sid, kind, str(b.note, 300), now).run();
+        return json(req, { ok: true });
+      }
       if (req.method === 'POST' && path.startsWith('/admin/')) {
         const b = await req.json().catch(() => ({}));
         const auth = await isAdmin(req, env, b.key);
@@ -99,6 +141,53 @@ export default {
           const id = str(b.id, 30);
           if (!SID.test(id)) return json(req, { error: 'bad id' }, 400);
           await env.DB.prepare('INSERT OR REPLACE INTO edits (id, op, data, ts) VALUES (?, ?, ?, ?)').bind(id, 'del', null, now).run();
+          return json(req, { ok: true });
+        }
+        if (path === '/admin/stats') {
+          const nowMs = Date.now(), d0 = dayOf(nowMs), d7 = dayOf(nowMs - 6 * 864e5), d30 = dayOf(nowMs - 29 * 864e5), d14 = dayOf(nowMs - 13 * 864e5);
+          const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+          const tot = 'SELECT COUNT(*) AS v, COALESCE(SUM(views),0) AS p, COALESCE(SUM(secs),0) AS s FROM hits WHERE day >= ?';
+          const r = await env.DB.batch([
+            q(tot, d0), q(tot, d7), q(tot, d30),
+            q('SELECT day, COUNT(*) AS v, COALESCE(SUM(views),0) AS p FROM hits WHERE day >= ? GROUP BY day ORDER BY day', d14),
+            q('SELECT cc AS k, COUNT(*) AS n FROM hits WHERE day >= ? GROUP BY cc ORDER BY n DESC LIMIT 8', d30),
+            q('SELECT ref AS k, COUNT(*) AS n FROM hits WHERE day >= ? GROUP BY ref ORDER BY n DESC LIMIT 8', d30),
+            q('SELECT dev AS k, COUNT(*) AS n FROM hits WHERE day >= ? GROUP BY dev', d30),
+            q('SELECT COUNT(DISTINCT vid) AS n FROM hits WHERE day >= ? AND pwa = 1', d30),
+            q('SELECT COUNT(DISTINCT h.vid) AS u, COUNT(DISTINCT CASE WHEN s.day < ? THEN h.vid END) AS back FROM hits h LEFT JOIN seen s ON s.vid = h.vid WHERE h.day >= ?', d30, d30),
+            q("SELECT v AS k, SUM(n) AS n FROM events WHERE day >= ? AND k = 'say' GROUP BY v ORDER BY n DESC LIMIT 8", d30),
+            q("SELECT v AS k, SUM(n) AS n FROM events WHERE day >= ? AND k = 'topic' GROUP BY v ORDER BY n DESC LIMIT 6", d30),
+            q("SELECT v AS k, SUM(n) AS n FROM events WHERE day >= ? AND k = 'share' GROUP BY v ORDER BY n DESC", d30),
+            q("SELECT v AS k, SUM(n) AS n FROM events WHERE day >= ? AND k = 'q' GROUP BY v ORDER BY n DESC LIMIT 8", d30),
+            q("SELECT v AS k, SUM(n) AS n FROM events WHERE day >= ? AND k = 'q0' GROUP BY v ORDER BY n DESC LIMIT 8", d30),
+            q("SELECT COUNT(*) AS n FROM reports WHERE st = 'new'"),
+            q('SELECT MIN(day) AS d FROM hits'),
+          ]);
+          const R = (i) => r[i].results, F = (i) => r[i].results[0] || {};
+          return json(req, { today: F(0), week: F(1), month: F(2), days: R(3), cc: R(4), ref: R(5), dev: R(6), pwa: F(7).n || 0, users: F(8).u || 0, back: F(8).back || 0, say: R(9), topic: R(10), share: R(11), q: R(12), q0: R(13), reports: F(14).n || 0, since: F(15).d || null });
+        }
+        if (path === '/admin/reports') {
+          const r = await env.DB.prepare("SELECT id, sid, kind, note, ts, st FROM reports WHERE st = 'new' ORDER BY ts DESC LIMIT 200").all();
+          const d = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE st != 'new'").first();
+          return json(req, { reports: r.results, done: d ? d.n : 0 });
+        }
+        if (path === '/admin/report-done') {
+          const sid = str(b.sid, 30);
+          if (sid) await env.DB.prepare("UPDATE reports SET st = 'done' WHERE sid = ? AND st = 'new'").bind(sid).run();
+          else await env.DB.prepare("UPDATE reports SET st = 'done' WHERE id = ?").bind(parseInt(b.id, 10) || 0).run();
+          return json(req, { ok: true });
+        }
+        if (path === '/admin/revs') {
+          const r = await env.DB.prepare('SELECT i, v FROM revs').all();
+          const revs = {};
+          for (const row of r.results) revs[row.i] = row.v;
+          return json(req, { revs });
+        }
+        if (path === '/admin/rev') {
+          const i = parseInt(b.i, 10), v = str(b.v, 1);
+          if (!(i >= 0 && i < 100000)) return json(req, { error: 'bad input' }, 400);
+          if (v) await env.DB.prepare('INSERT OR REPLACE INTO revs (i, v, ts) VALUES (?, ?, ?)').bind(i, v, now).run();
+          else await env.DB.prepare('DELETE FROM revs WHERE i = ?').bind(i).run();
           return json(req, { ok: true });
         }
         if (path === '/admin/settings') {
