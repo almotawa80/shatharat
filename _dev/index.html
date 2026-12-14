@@ -393,26 +393,22 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;bor
 .mfs .fa0{font-size:1.05rem}.mfs .fa1{font-size:1.4rem}.mfs .fa2{font-size:1.8rem}
 /* topics */
 .trow{gap:8px}.tbtn{font-weight:600;color:var(--madder);border-color:color-mix(in srgb,var(--madder) 45%,var(--line))}.tbtn svg{vertical-align:-3px}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px}
 .tgroup{display:grid;gap:10px;margin-bottom:22px}.tgh{margin:0;padding-inline:6px;font-family:"Reem Kufi",var(--f-ui,sans-serif);font-size:1rem;font-weight:600;color:var(--gold);letter-spacing:0}
-.tcard{display:grid;justify-items:start;gap:4px;text-align:start;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,border-color .15s;min-width:0}
-.tcard:hover{transform:translateY(-2px);border-color:var(--c)}
-.tcard .tic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);margin-bottom:4px}
+/* topic strips: icon, title + count, a sample saying */
+.tcard{display:flex;align-items:center;gap:14px;text-align:start;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:18px;padding:14px 16px;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,border-color .15s;min-width:0}
+.tcard:hover{transform:translateY(-2px)}
+.tcard .tic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
 .tcard .tic svg{width:24px;height:24px}
-.tcard b{font-size:1.08rem}.tcard small{color:var(--muted);font-size:.88rem}
-.tcard q{quotes:none;font-family:var(--f-say);font-size:1rem;line-height:1.6;color:var(--muted);margin-top:4px;border-top:1px dashed var(--line);padding-top:8px;width:100%}
+.tcard .tx{display:grid;gap:1px;flex:none;max-width:45%}
+.tcard b{font-size:1.06rem;font-weight:600}.tcard small{color:var(--muted);font-size:.86rem}
+.tcard q{quotes:none;flex:1;min-width:0;font-family:var(--f-say);font-size:1rem;line-height:1.6;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:end}
 .h-madder{--c:var(--madder)}.h-gold{--c:var(--gold)}.h-indigo{--c:var(--indigo)}.h-ok{--c:var(--ok)}
 @media (max-width:520px){
-  /* phones: one grouped list, like iOS settings */
-  .tgrid{grid-template-columns:1fr;gap:0;background:var(--surface);border:.5px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:22px;overflow:hidden;box-shadow:var(--sh)}
-  .tcard{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:12px;row-gap:0;border:0;border-radius:0;box-shadow:none;background:none;padding:10px 14px;min-height:60px;position:relative}
-  .tcard:hover{transform:none;background:var(--tint)}.tcard:active{background:var(--tint)}
-  .tcard+.tcard::before{content:"";position:absolute;top:0;inset-inline:62px 0;border-top:.5px solid var(--line)}
-  .tcard .tic{width:36px;height:36px;border-radius:11px;margin:0}.tcard .tic svg{width:20px;height:20px}
-  .tcard b{font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tcard small{font-size:.86rem}
-  .tcard::after{content:"";width:8px;height:8px;border-left:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(45deg);opacity:.6;margin-inline-start:2px}
-  .tcard q{display:none}
+  .tgrid{grid-template-columns:1fr;gap:10px}
+  .tcard{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:6px;padding:12px 14px}
+  .tcard .tx{max-width:none}
+  .tcard q{grid-column:1/-1;text-align:start;border-top:1px dashed var(--line);padding-top:6px}
 }
 /* single saying page */
 .crumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -1131,20 +1127,21 @@ function quizView(){
 }
 
 var TICO={
- 'الأخلاق والآداب':'<path d="M12 3l2.2 5.3 5.6.4-4.3 3.6 1.4 5.5L12 14.8l-4.9 3 1.4-5.5-4.3-3.6 5.6-.4z"/>',
- 'العلاقات والناس':'<circle cx="8.5" cy="8.5" r="3"/><circle cx="16" cy="9.5" r="2.5"/><path d="M3 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M13.5 15.2c.8-.7 1.6-1 2.5-1 2.1 0 3.8 1.5 4.5 4.3"/>',
- 'الإيمان والعبادة':'<path d="M15.5 3.5A8.5 8.5 0 1 0 20.5 15 7 7 0 0 1 15.5 3.5z"/><path d="M18 6.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>',
- 'المال والاقتصاد':'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
- 'العقل والحكمة':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
- 'السياسة والقيادة':'<path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9z"/><path d="M4 20h16"/>',
- 'الكلام والصمت':'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ 'الإيمان والعبادة':'<path d="M3 21h18"/><path d="M5 21v-6.5c0-3.9 3.1-7 7-7s7 3.1 7 7V21"/><path d="M12 7.5V5.6"/><path d="M12.6 1.8a1.9 1.9 0 1 0 1.3 3.2 1.5 1.5 0 0 1-1.3-3.2z"/><path d="M10 21v-3.5a2 2 0 0 1 4 0V21"/>',
+ 'الأخلاق والآداب':'<path d="M12 11.2s-3.2-1.9-3.2-4a1.7 1.7 0 0 1 3.2-.9 1.7 1.7 0 0 1 3.2.9c0 2.1-3.2 4-3.2 4z"/><path d="M3 15.5h3.5l3.5 1.5h3.2a1.4 1.4 0 0 1 0 2.8H9.5"/><path d="M6.5 20.5H15l5.4-3.6a1.4 1.4 0 0 0-1.6-2.3L15 16.8"/>',
+ 'الصبر والشدائد':'<path d="M12.3 21c.6-4 .5-8-.3-11.5"/><path d="M12 9.5C10 6.6 7 6 4 7.3c3 .2 5.4 1 8 2.2zM12 9.5c2-2.9 5-3.5 8-2.2-3 .2-5.4 1-8 2.2zM12 9.5c-.8-3 0-5.5 2.2-7-.4 2.4-1 4.8-2.2 7zM12 9.5c-3.2-.2-5.6 1.4-6.8 4.3 2.2-1.6 4.4-2.8 6.8-4.3zM12 9.5c3.2-.2 5.6 1.4 6.8 4.3-2.2-1.6-4.4-2.8-6.8-4.3z"/><path d="M7 21h10"/>',
+ 'العقل والحكمة':'<path d="M3.5 14.5h13c0 2.6-2.9 4.3-6.5 4.3s-6.5-1.7-6.5-4.3z"/><path d="M16.5 14.5l3.8-2"/><path d="M3.5 14.5c-1.8 0-1.8-3 .2-3"/><path d="M20.4 10.4c-1.3-1.2-.8-3 .1-4.6.9 1.5 1.3 3.3-.1 4.6z"/><path d="M7.5 21h5"/>',
+ 'العلم والثقافة':'<path d="M3 6c3-1.5 6-1.5 9 .6 3-2.1 6-2.1 9-.6v13c-3-1.5-6-1.5-9 .6-3-2.1-6-2.1-9-.6z"/><path d="M12 6.6v13"/><path d="M15 4v5l1.5-1 1.5 1V4"/>',
+ 'الكلام والصمت':'<path d="M3 4.5h11v7.5H8.5L5.5 15v-3H3z"/><path d="M14 9h7v7.5h-2V19l-3-2.5h-5V12"/>',
  'الصحة والنفس':'<path d="M12 20s-7.5-4.6-9.5-9.3C1.2 7.3 3.6 4 7 4c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.4 0 5.8 3.3 4.5 6.7C19.5 15.4 12 20 12 20z"/><path d="M5 11h3l1.5-2.5 2 5 1.5-2.5h6"/>',
+ 'العلاقات والناس':'<circle cx="7.5" cy="7" r="2.5"/><circle cx="16.5" cy="7" r="2.5"/><path d="M3 20v-3.5a4.5 4.5 0 0 1 8.4-2.2M21 20v-3.5a4.5 4.5 0 0 0-8.4-2.2"/><path d="M9 17.5l3 2.5 3-2.5"/>',
+ 'التربية والأسرة':'<circle cx="8" cy="5.5" r="2.5"/><path d="M4 21v-5a4 4 0 0 1 8 0v5"/><circle cx="17" cy="10" r="2"/><path d="M14 21v-3a3 3 0 0 1 6 0v3"/><path d="M11.5 15.5l2.6-1.5"/>',
+ 'الحياة الزوجية':'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10.5 4.5L12 3l1.5 1.5L12 7z"/>',
  'الحياة والزمن':'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
- 'العلم والثقافة':'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>',
- 'التربية والأسرة':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
- 'النجاح والإبداع':'<path d="M3 20l6-9 4 5 3-4 5 8z"/><path d="M15 12V4l4 2-4 2"/>',
- 'الصبر والشدائد':'<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/><path d="M6 21h12"/>',
- 'الحياة الزوجية':'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10.5 4.5L12 3l1.5 1.5L12 7z"/>'
+ 'النجاح والإبداع':'<path d="M3 21h4v-4h4v-4h4V9h5"/><path d="M18 2.8l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2z"/>',
+ 'المال والاقتصاد':'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+ 'السياسة والقيادة':'<circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/>',
+ 'طرائف':'<circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M8.5 9.5h.01M15.5 9.5h.01" stroke-width="2.6"/>'
 };
 function ticon(t){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(TICO[t]||'<path d="M10 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v3l3-3V9a2 2 0 0 0-2-2zM20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v3l3-3V9a2 2 0 0 0-2-2z"/>')+'</svg>'}
 function topicView(){
@@ -1155,13 +1152,13 @@ var TGROUPS=[['الإيمان والأخلاق',['الإيمان والعباد�
 function topicsView(){
   var tps=topicsAll(),hues=['madder','gold','indigo','ok'],cnt={},hi=0;tps.forEach(function(t){cnt[t[0]]=t[1]});
   var ex=function(f){var e=real().filter(f).sort(function(a,b){return (b.star?1:0)-(a.star?1:0)||a.text.length-b.text.length})[0];return e?'<q>'+esc(e.text.length>70?e.text.slice(0,68).replace(/\s+\S*$/,'')+'…':e.text)+'</q>':''};
-  var card=function(t){return '<button class="tcard h-'+hues[hi++%4]+'" data-act="pick" data-v="'+esc(t)+'"><span class="tic">'+ticon(t)+'</span><b>'+esc(t)+'</b><small>'+nf(cnt[t])+' شذرة</small>'+ex(function(x){return x.topic===t})+'</button>'};
+  var card=function(t){return '<button class="tcard h-'+hues[hi++%4]+'" data-act="pick" data-v="'+esc(t)+'"><span class="tic">'+ticon(t)+'</span><span class="tx"><b>'+esc(t)+'</b><small>'+nf(cnt[t])+' شذرة</small></span>'+ex(function(x){return x.topic===t})+'</button>'};
   var used={},html='';
   TGROUPS.forEach(function(g){var ts=g[1].filter(function(t){return cnt[t]});if(!ts.length)return;ts.forEach(function(t){used[t]=1});
     html+='<section class="tgroup"><h2 class="tgh">'+g[0]+'</h2><div class="tgrid">'+ts.map(card).join('')+'</div></section>'});
   var rest=tps.filter(function(t){return !used[t[0]]}).map(function(t){return t[0]});
   var nt=real().filter(function(x){return x.kind==='tarfa'}).length;
-  var tar=nt?'<button class="tcard h-indigo" data-act="pick" data-v="" data-k="tarfa"><span class="tic">'+ticon('طرائف')+'</span><b>الطرائف</b><small>'+nf(nt)+' طرفة</small>'+ex(function(x){return x.kind==='tarfa'})+'</button>':'';
+  var tar=nt?'<button class="tcard h-indigo" data-act="pick" data-v="" data-k="tarfa"><span class="tic">'+ticon('طرائف')+'</span><span class="tx"><b>الطرائف</b><small>'+nf(nt)+' طرفة</small></span>'+ex(function(x){return x.kind==='tarfa'})+'</button>':'';
   if(rest.length||tar)html+='<section class="tgroup"><h2 class="tgh">'+(rest.length?'وغير ذلك':'للترويح')+'</h2><div class="tgrid">'+rest.map(card).join('')+tar+'</div></section>';
   return topbar()+'<div class="wrap page">'+pageHead('المواضيع',nf(tps.length)+' موضوعًا تجمع '+nf(real().length)+' شذرة')+html+'</div>'+bbar();
 }
