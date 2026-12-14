@@ -294,6 +294,8 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;bor
 .dstudio{width:100%;max-height:none;border:1px solid var(--line);box-shadow:var(--sh);grid-template-rows:1fr auto;grid-template-areas:"pv ctl" "pv bar";margin-bottom:96px}
 .dstudio .pv img{max-height:640px}
 @media (max-width:760px){.dstudio{height:auto;border-radius:18px;grid-template-rows:auto auto auto;grid-template-areas:"pv" "ctl" "bar";padding:12px}.dstudio .pv img{max-height:56vh}.dstudio .spane{height:auto;min-height:188px}}
+/* phones: the card stays in view (smaller) while the options scroll under it */
+@media (max-width:760px){.dstudio{overflow:visible}.dstudio .pv{position:sticky;top:calc(var(--tb) + env(safe-area-inset-top,0px) + 4px);z-index:4;box-shadow:0 10px 18px -14px rgba(0,0,0,.45)}.dstudio .pv img{max-height:40vh}}
 
 
 /* sticky top bar */
