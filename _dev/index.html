@@ -648,12 +648,13 @@ footer .sadu{height:14px;background-size:28px 14px;margin-inline:0;border-radius
 .about .abox p{margin:0 0 6px;color:var(--ink)}
 .ause{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}.ause li{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.ause b{color:var(--madder);font-family:var(--f-display);font-size:1.15rem}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
-/* pages slide like a native app: a new page comes in over the old one, going back slides it away */
-@keyframes vbo{to{transform:translateX(-100%)}}@keyframes vbn{from{transform:translateX(22%);opacity:.55}}
-@keyframes vfo{to{transform:translateX(22%);opacity:.55}}@keyframes vfn{from{transform:translateX(-100%)}}
-html.vback::view-transition-old(root){animation:vbo .46s cubic-bezier(.22,.8,.22,1) both;z-index:2;box-shadow:0 0 40px rgba(30,20,10,.25)}html.vback::view-transition-new(root){animation:vbn .46s cubic-bezier(.22,.8,.22,1) both;z-index:1}
-html.vfwd::view-transition-old(root){animation:vfo .46s cubic-bezier(.22,.8,.22,1) both;z-index:1}html.vfwd::view-transition-new(root){animation:vfn .46s cubic-bezier(.22,.8,.22,1) both;z-index:2}
-html.vback::view-transition-image-pair(root),html.vfwd::view-transition-image-pair(root){isolation:auto}
+/* one language for motion: opening grows, going back shrinks */
+@keyframes vbo{to{opacity:0;transform:scale(.93)}}@keyframes vbn{from{opacity:0}}
+@keyframes vfo{to{opacity:0}}@keyframes vfn{from{opacity:0;transform:scale(.95) translateY(14px)}}
+html.vback::view-transition-old(root){animation:vbo .36s cubic-bezier(.3,.7,.3,1) both;z-index:2}html.vback::view-transition-new(root){animation:vbn .36s ease both;z-index:1}
+html.vfwd::view-transition-old(root){animation:vfo .3s ease both;z-index:1}html.vfwd::view-transition-new(root){animation:vfn .4s cubic-bezier(.2,.7,.2,1) both;z-index:2}
+html.vshrink::view-transition-old(root){animation:vfo .3s ease both}html.vshrink::view-transition-new(root){animation:vbn .3s ease both}
+html.vshrink::view-transition-group(sayc){animation-duration:.46s;z-index:3}
 @keyframes vprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .votd{touch-action:pan-y}.votd .vprog{position:absolute;bottom:0;inset-inline:0;height:2px;background:var(--vg,var(--gold));opacity:.45;transform:scaleX(0);transform-origin:right center}
 .votd.auto .vprog{animation:vprog 10s linear both}
@@ -1548,7 +1549,14 @@ window.addEventListener('popstate',function(){S.hn=Math.max(0,(S.hn||0)-1);var b
   var go=function(){var h=location.hash.slice(1);if(/^t\//.test(h)){tset(h);render();window.scrollTo(0,0)}else if(/^s\//.test(h)){S.view='say';S.sid=h.slice(2);render();window.scrollTo(0,0)}else if(VIEWS[h]){S.view=h;render();window.scrollTo(0,0)}else if(!h&&S.view!=='home'&&S.view!=='admin'){S.view='home';render()}
     if(back&&back.y)window.scrollTo(0,back.y)};
   /* going back gets its own soft motion; the swipe-back gesture switches startViewTransition off while it runs */
-  if(document.startViewTransition&&!RM){try{var de=document.documentElement;de.classList.add('vback');var vt=document.startViewTransition(go),done=function(){de.classList.remove('vback')};vt.finished.then(done,done);return}catch(e){document.documentElement.classList.remove('vback')}}
+  if(document.startViewTransition&&!RM){try{var de=document.documentElement,fromSay=S.view==='say'?S.sid:'',fl=fromSay&&$('.wrap.page>.flash');
+    [].forEach.call(document.querySelectorAll('.tile'),function(t){t.style.viewTransitionName=''});
+    if(fl)fl.classList.add('sayc');
+    var vt=document.startViewTransition(function(){render.noReveal=1;go();render.noReveal=0;
+      /* coming back from a saying: it shrinks into its own tile when that tile is on screen */
+      var tl=null;if(fl&&S.view!=='say'){[].forEach.call(document.querySelectorAll('.grid .tile .body'),function(b){if(!tl&&b.dataset.id===fromSay){var r=b.parentNode.getBoundingClientRect();if(r.bottom>0&&r.top<window.innerHeight)tl=b.parentNode}})}
+      if(tl){tl.style.viewTransitionName='sayc';de.classList.add('vshrink')}else de.classList.add('vback')}),
+     done=function(){de.classList.remove('vback','vshrink');[].forEach.call(document.querySelectorAll('.tile'),function(t){t.style.viewTransitionName=''})};vt.finished.then(done,done);return}catch(e){document.documentElement.classList.remove('vback','vshrink')}}
   go();if(!window.SWIPING)softIn(-1);setTimeout(function(){if(back&&back.y)window.scrollTo(0,back.y)},0)});
 function viewHtml(){return S.view==='admin'?adminView():S.view==='login'?loginView():S.view==='flash'?flashView():S.view==='quiz'?quizView():S.view==='design'?designView():S.view==='fav'?favView():S.view==='topics'?topicsView():S.view==='topic'?topicView():S.view==='about'?aboutView():S.view==='say'?sayView():homeView()}
 function render(){
@@ -1565,7 +1573,7 @@ var REVSEEN={},revIO=window.IntersectionObserver&&!RM?new IntersectionObserver(f
   if(!e.isIntersecting){if(e.boundingClientRect.bottom<0){revIO.unobserve(t);t.classList.remove('rv');REVSEEN[id]=1}return}
   revIO.unobserve(t);REVSEEN[id]=1;t.style.setProperty('--d',(n++%4)*70+'ms');t.classList.add('in');
   t.addEventListener('animationend',function(){t.classList.remove('rv','in');t.style.removeProperty('--d')},{once:true})})},{rootMargin:'0px 0px -6% 0px'}):null;
-function reveal(){if(!revIO)return;[].forEach.call(document.querySelectorAll('#list .grid>.tile'),function(t){var b=t.querySelector('.body'),id=b&&b.dataset.id;if(!id||REVSEEN[id])return;t.classList.add('rv');revIO.observe(t)})}
+function reveal(){if(!revIO)return;if(render.noReveal){[].forEach.call(document.querySelectorAll('#list .grid>.tile .body'),function(b){REVSEEN[b.dataset.id]=1});return}[].forEach.call(document.querySelectorAll('#list .grid>.tile'),function(t){var b=t.querySelector('.body'),id=b&&b.dataset.id;if(!id||REVSEEN[id])return;t.classList.add('rv');revIO.observe(t)})}
 function pop(el,kind){if(RM||!el||!el.animate)return;var g=el.querySelector('svg')||el;
   if(kind==='drop')g.animate([{transform:'translateY(-12px) scale(1.15)',opacity:.3},{transform:'translateY(2px) scale(.96)',opacity:1,offset:.6},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});
   else g.animate([{transform:'scale(1)'},{transform:'scale(1.38)',offset:.35},{transform:'scale(.92)',offset:.65},{transform:'scale(1)'}],{duration:460,easing:'ease-out'})}
