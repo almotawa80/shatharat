@@ -15,7 +15,7 @@ meta=f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="شذرات"><meta property="og:description" content="{desc}"><meta property="og:site_name" content="شذرات"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}icons/og-image.png?v=4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{URL}icons/og-image.png?v=4">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="شذرات"><meta property="og:description" content="{desc}"><meta property="og:site_name" content="شذرات"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}icons/og-image.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{URL}icons/og-image.png?v=5">
 <link rel="canonical" href="{URL}"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#9b2c1f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="شذرات"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <style>:root{{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 <script src="config.js" defer></script>
@@ -103,7 +103,7 @@ if OGIDX:
     for k in OGIDX:
         if os.path.exists(f'{OGD}/{k}.jpg') and os.path.abspath(OGD)!=os.path.abspath(OUT+'/og'): shutil.copy(f'{OGD}/{k}.jpg',OUT+f'/og/{k}.jpg')
     shutil.copy(OGD+'/index.json',OUT+'/og/index.json')
-OGI=lambda i:f'{URL}og/{i}.jpg?v={OGIDX[i][:6]}n' if i in OGIDX and os.path.exists(f'{OGD}/{i}.jpg') else f'{URL}icons/og-image.png?v=4'
+OGI=lambda i:f'{URL}og/{i}.jpg?v={OGIDX[i][:6]}s' if i in OGIDX and os.path.exists(f'{OGD}/{i}.jpg') else f'{URL}icons/og-image.png?v=5'
 seed=json.loads(open('seed.js').read().split('=',1)[1].strip().rstrip(';'))
 for n,x in enumerate(seed):
     t=x['text'].strip();short=t if len(t)<=110 else t[:108].rsplit(' ',1)[0]+'…'
