@@ -448,6 +448,7 @@ html{background:var(--hero-bg)}
 @media (min-width:761px) and (min-height:501px){:root{--sat:min(env(safe-area-inset-top,0px),28px)}
  .bbar{top:calc(var(--tb) + var(--sat) + 16px)!important;padding-top:16px!important}}
 .topbar{padding-top:calc(8px + var(--sat))!important}
+.topbar{background:color-mix(in srgb,var(--hero-bg) 72%,transparent)!important;backdrop-filter:blur(16px) saturate(180%)!important;-webkit-backdrop-filter:blur(16px) saturate(180%)!important}
 /* topics: rows fill the line, no empty cells */
 .tgrid{display:flex!important;flex-wrap:wrap}
 .tgrid>.tcard{flex:1 1 400px}
@@ -457,6 +458,9 @@ html{background:var(--hero-bg)}
 .fnt b{height:auto!important;min-height:42px;line-height:1.25!important;padding:6px 4px;overflow:visible;box-sizing:border-box}
 /* no rubber-band pull: the header stays put and no blank band opens above it */
 html,body{overscroll-behavior-y:none}
+/* iOS installed app with the header under the status bar: the page is measured one status bar short, so the bottom bar floats too high on short pages. Make the page fill the whole screen. */
+html{min-height:calc(100% + env(safe-area-inset-top,0px))}
+body{min-height:calc(100vh + env(safe-area-inset-top,0px));box-sizing:border-box}
 /* single saying page */
 .crumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .crumbs{align-items:center}
@@ -579,7 +583,7 @@ h2.rel{font-family:var(--f-display);color:var(--madder);text-align:center;margin
 @media (max-width:760px),(max-height:500px){
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* floating glass bar with a sliding lens, after the iOS tab bar */
-  .bbar{--lens:color-mix(in srgb,var(--madder) 12%,transparent);--rim:rgba(255,255,255,.65);--glass:color-mix(in srgb,var(--surface) 30%,transparent);
+  .bbar{--lens:color-mix(in srgb,var(--madder) 12%,transparent);--rim:rgba(255,255,255,.65);--glass:color-mix(in srgb,var(--surface) 70%,transparent);
     display:flex;position:fixed;inset-inline:14px;bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 14px));margin-inline:auto;max-width:460px;height:66px;z-index:9;padding:5px;border-radius:999px;
     background:var(--glass);backdrop-filter:blur(10px) saturate(200%);-webkit-backdrop-filter:blur(10px) saturate(200%);
     border:.5px solid color-mix(in srgb,var(--ink) 14%,transparent);
@@ -601,8 +605,8 @@ h2.rel{font-family:var(--f-display);color:var(--madder);text-align:center;margin
   .fab{display:none}
   .filters{position:static}
 }
-:root[data-theme="dark"] .bbar{--lens:rgba(0,0,0,.34);--rim:rgba(255,255,255,.09);--glass:color-mix(in srgb,var(--surface) 26%,transparent)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bbar{--lens:rgba(0,0,0,.34);--rim:rgba(255,255,255,.09);--glass:color-mix(in srgb,var(--surface) 26%,transparent)}}
+:root[data-theme="dark"] .bbar{--lens:rgba(0,0,0,.34);--rim:rgba(255,255,255,.09);--glass:color-mix(in srgb,var(--surface) 68%,transparent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bbar{--lens:rgba(0,0,0,.34);--rim:rgba(255,255,255,.09);--glass:color-mix(in srgb,var(--surface) 68%,transparent)}}
 @media (min-width:761px) and (min-height:501px){.bbar .lens{display:none}}
 /* glass sheets and menu, matching the glass bar */
 :root{--gsheet:color-mix(in srgb,var(--surface) 88%,transparent);--grow:color-mix(in srgb,var(--tint) 55%,transparent);--grim:rgba(255,255,255,.7)}
