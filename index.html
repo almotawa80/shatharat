@@ -930,6 +930,9 @@ function diagInfo(){try{var pr=document.createElement('div');pr.style.cssText='p
  var t=document.querySelector('.topbar'),tr=t?t.getBoundingClientRect():{top:-1,height:-1},m=document.getElementById('app'),mr=m.getBoundingClientRect(),vv=window.visualViewport;
  var prev=t&&t.previousElementSibling,pv=prev?(prev.tagName+'.'+prev.className+':'+Math.round(prev.getBoundingClientRect().height)):'-';
  return 'v2 app='+(isApp()?1:0)+' st='+it+'/'+ib+' tb='+Math.round(tr.top)+'/'+Math.round(tr.height)+' main='+Math.round(mr.top)+' sy='+Math.round(scrollY)+' ih='+innerHeight+' ch='+document.documentElement.clientHeight+' vv='+(vv?Math.round(vv.offsetTop)+'/'+Math.round(vv.height):'-')+' sc='+screen.width+'x'+screen.height+' bpt='+getComputedStyle(document.body).paddingTop+' hpt='+getComputedStyle(document.documentElement).paddingTop+' prev='+pv}catch(e){return 'err '+e.message}}
+/* iOS installed app: after rotating, the page layer can stay shifted down under a blank band while the page itself reports no scroll. Nudge the scroll so iOS redraws it in place. */
+(function(){if(!/iphone|ipad|ipod/i.test(navigator.userAgent)&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return;var t;function fix(){clearTimeout(t);t=setTimeout(function(){var y=window.scrollY;window.scrollTo(0,y+1);requestAnimationFrame(function(){window.scrollTo(0,y)})},350)}
+window.addEventListener('orientationchange',fix);window.addEventListener('resize',fix);window.addEventListener('pageshow',fix);document.addEventListener('visibilitychange',function(){if(!document.hidden)fix()})})();
 function menuHtml(){
   var inn=S.canEdit||S.email,m=themeMode();
   var tb=function(v,ic,l){return '<button data-act="setth" data-v="'+v+'" aria-pressed="'+(m===v)+'" title="'+l+'">'+ic+'<span>'+l+'</span></button>'};
