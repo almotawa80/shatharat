@@ -1033,8 +1033,19 @@ function votdHtml(){
    +'<div class="eyebrow"><b>'+(S.rnd?KIND[v.kind]+' مختارة':KIND[v.kind]+' اليوم').replace('مثل مختارة','مثل مختار').replace('لطيفة مختارة','لطيفة مختارة')+'</b></div><q>'+esc(v.text)+'</q><div class="by">'+esc(father())+'</div>'
    +'<div class="acts ifacts vacts"><button class="btn wa" data-act="wacard" data-id="'+v.id+'" aria-label="مشاركة في واتساب" title="واتساب">'+ICO.wa+'</button><button class="btn primary" data-act="sheet" data-id="'+v.id+'" aria-label="مشاركة: بطاقة أو نسخ أو رابط" title="مشاركة">'+NAVI.share+'</button>'+likeBtn(v.id,'btn ghost')+'<button class="btn ghost ffav" data-act="fav" data-id="'+v.id+'" aria-pressed="'+!!S.fav[v.id]+'" aria-label="حفظ في المفضلة">'+(S.fav[v.id]?ICO.bmF:ICO.bm)+'</button><button class="btn ghost" data-act="rand" aria-label="حكمة أخرى" title="حكمة أخرى">'+ICO.dice+'</button></div></section>';
 }
+/* tapping the tab you are already on: scroll up smoothly first; returns false when already at the top */
+function toTop(){if(window.scrollY<=40)return false;window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return true}
+function curTab(){return S.view==='topic'?'topics':S.view==='say'?(S.tab||''):S.view}
+/* tapping the tab you are in: up to the top first, then one step back out of an inner page, one tap at a time */
+function tabTap(v){
+  if(curTab()!==v)return false;
+  if(toTop())return true;
+  if(S.view==='say'||S.view==='topic'){if(S.hn>0)history.back();else nav(v);return true}
+  return v!=='home';
+}
 function bbar(){
-  var b=function(act,v,ic,l){var on=S.view===v||(v==='topics'&&S.view==='topic');return '<button data-act="'+act+'" aria-pressed="'+on+'"'+(on?' aria-current="page"':'')+'>'+ic+l+'</button>'};
+  if(S.view!=='say')S.tab=curTab();
+  var b=function(act,v,ic,l){var on=curTab()===v;return '<button data-act="'+act+'" aria-pressed="'+on+'"'+(on?' aria-current="page"':'')+'>'+ic+l+'</button>'};
   var hl='<button class="hl" data-act="goflash" aria-pressed="'+(S.view==='flash')+'"'+(S.view==='flash'?' aria-current="page"':'')+'><span>'+FSHIN+'</span>شذرة</button>';
   return '<nav class="bbar" aria-label="التنقل"><span class="lens" aria-hidden="true"></span>'+b('top','home',NAVI.home,'الرئيسية')+b('gotopics','topics',NAVI.grid,'المواضيع')+hl
    +b('godesign','design',NAVI.design,'صمّم')+b('gofav','fav',NAVI.bm,'مفضلتي')
@@ -2135,11 +2146,11 @@ document.addEventListener('click',function(e){
    case 'flashprev':flyFlash(-1);break;
    case 'fk':S.fk=el.dataset.v;S.flash=null;S.fdir=1;render.keep=true;render();break;
    case 'goquiz':if(S.view!=='quiz')nav('quiz');break;
-   case 'godesign':if(S.view!=='design')nav('design');break;
+   case 'godesign':if(tabTap('design'))break;if(S.view!=='design')nav('design');break;
    case 'dpick':if(x){dSet(x);var dn=$('#dnow');if(dn)dn.scrollIntoView({block:'nearest',behavior:'smooth'})}break;
    case 'dsrc':var dv=el.dataset.v,pool;if(dv==='day')dSet(ofDay());else if(dv==='rand'){pool=real();dSet(pool[Math.floor(Math.random()*pool.length)])}else{pool=Object.keys(S.fav).filter(function(k){return S.fav[k]&&byId(k)});var di=pool.indexOf(ST.x&&ST.x.id);dSet(byId(pool[(di+1)%pool.length]))}break;
    case 'dcopy':if(ST.x)copyText(ST.x);break;
-   case 'gofav':if(S.view!=='fav')nav('fav');break;
+   case 'gofav':if(tabTap('fav'))break;if(S.view!=='fav')nav('fav');break;
    case 'goabout':toggleMenu(null,false);if(S.view!=='about')nav('about');break;
    case 'qpick':if(S.quiz&&S.quiz.pick<0){S.quiz.pick=+el.dataset.i;var sc=S.qs||(S.qs={n:0,ok:0,streak:0});sc.n++;if(S.quiz.pick===S.quiz.ok){sc.ok++;sc.streak++;if(sc.streak>LS.get('hikam-best',0))LS.set('hikam-best',sc.streak)}else sc.streak=0;render.keep=true;render()}break;
    case 'qnext':if(S.qs&&S.qs.n>=10){S.qsum=true;S.quiz=null;render();break}S.quiz=mkQuiz();render.keep=true;render();break;
@@ -2170,7 +2181,7 @@ document.addEventListener('click',function(e){
    case 'say':if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(x){closeStudio();S.sid=id;S.engaged=1;nav('say','s/'+id)}break;
    case 'card':if(x){S.engaged=1;openStudio(id)}break;
    case 'wacard':if(x){S.engaged=1;fontsReady();sendCard(x,quickCard(x))}break;
-   case 'top':if(S.view!=='home'){nav('home')}else{S.onlyFav=false;S.rnd=null;render.keep=true;render();window.scrollTo({top:0,behavior:'smooth'})}break;
+   case 'top':if(tabTap('home'))break;if(S.view!=='home'){nav('home')}else{S.onlyFav=false;S.rnd=null;render.keep=true;render();window.scrollTo({top:0,behavior:'smooth'})}break;
    case 'install':doInstall();break;
    case 'welcomeclose':var w=$('#wel');LS.set('hikam-welcome',1);if(w){w.classList.add('out');setTimeout(function(){w.remove()},450)}break;
    case 'instno':LS.set('hikam-inst',{t:Date.now()});var ib=$('#inst');if(ib)ib.remove();break;
@@ -2191,7 +2202,7 @@ document.addEventListener('click',function(e){
    case 'shcopy':if(x){closeStudio();copyText(x)}break;
    case 'shlink':if(x){closeStudio();shareLink(x)}break;
    case 'link':if(x)shareLink(x);break;
-   case 'gotopics':nav('topics');break;
+   case 'gotopics':if(tabTap('topics'))break;nav('topics');break;
    case 'back':if(S.hn>0)history.back();else nav('home');break;
    case 'edit':S.edit=id;S.adm='add';go('admin');break;
    case 'canceledit':S.edit=null;S.adm='manage';render();break;
