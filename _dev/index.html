@@ -747,7 +747,8 @@ footer .sadu{height:12px}
 .tile{border-radius:16px}
 .tile .band,.tile.hikma .band{height:1px;margin:0 26px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.75}
 .tile .body{padding:18px 22px 8px}
-.tile .body::after{top:12px;inset-inline-end:22px;width:12px;height:12px;opacity:.7;-webkit-mask:var(--star8m) center/contain no-repeat;mask:var(--star8m) center/contain no-repeat}
+/* Khalid asked for the small corner star on tiles to go */
+.tile .body::after{content:none}
 .tile .meta{font-size:.8rem;gap:10px}
 .tile .meta .kind{font-size:.78rem;padding:0 10px;border-color:color-mix(in srgb,currentColor 55%,transparent)}
 .tile p{margin:12px 0 6px}
