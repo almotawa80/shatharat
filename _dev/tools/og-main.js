@@ -1,7 +1,7 @@
 // The site's link-preview image icons/og-image.png (1200x630) with the current logo. Usage: node tools/og-main.js  (run from the folder that has fonts/ and icons/)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const sadu=fs.readFileSync('tools/sadu.css','utf8').replace('.sadu{','.sadu{position:absolute;inset-inline:0;margin:0;');
-const n=process.argv[2]||'4600';
+const n=process.argv[2]||'٤٥ ألف';
 fs.writeFileSync('icons/_og.html',`<!doctype html><html dir="rtl"><head><style>
 @font-face{font-family:A;font-weight:700;src:url(../fonts/amiri-arabic-700-normal.woff2)}@font-face{font-family:A;font-weight:400;src:url(../fonts/amiri-arabic-400-normal.woff2)}@font-face{font-family:R;font-weight:700;src:url(../fonts/aref-ruqaa-arabic-700-normal.woff2)}
 html{overflow:hidden}body{margin:0;width:1200px;height:630px;position:relative;overflow:hidden;background:url(../tools/og-sadu.jpg) 0 0/1200px 630px;font-family:A}
