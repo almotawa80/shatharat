@@ -621,12 +621,10 @@ footer .sadu{height:14px;background-size:28px 14px;margin-inline:0;border-radius
 :root{--star8m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0l9 32 26-17-17 26 32 9-32 9 17 26-26-17-9 32-9-32-26 17 17-26L0 50l32-9-17-26 26 17z'/%3E%3C/svg%3E")}
 .hero .votd{--vg:var(--hero-gold);padding:30px 30px 26px;border-radius:14px}
 .hero .votd::before{inset:8px;border:1px solid var(--vg);border-radius:6px;opacity:.6}
-.hero .votd::after{content:"";position:absolute;inset:13px;border:1px solid var(--vg);border-radius:3px;opacity:.28;pointer-events:none}
 .hero .votd .eyebrow{gap:12px;font-size:.92rem}
 .hero .votd .eyebrow::before,.hero .votd .eyebrow::after{width:58px;opacity:.55}
 .hero .votd q{margin:14px auto 10px}
 .hero .votd .by{display:flex;align-items:center;justify-content:center;gap:12px}
-.hero .votd .by::before,.hero .votd .by::after{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);opacity:.75}
 .hero .votd .vacts{position:relative;padding-top:22px;margin-top:14px!important}
 .hero .votd .vacts::before{content:"";position:absolute;top:0;inset-inline:12%;height:1px;background:linear-gradient(90deg,transparent,var(--vg) 20%,var(--vg) 42%,transparent 46%,transparent 54%,var(--vg) 58%,var(--vg) 80%,transparent);opacity:.55}
 .hero .votd .vacts::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--vg);-webkit-mask:var(--star8m) center/contain no-repeat;mask:var(--star8m) center/contain no-repeat;opacity:.9}
@@ -638,6 +636,7 @@ footer .sadu{height:14px;background-size:28px 14px;margin-inline:0;border-radius
 @media (max-width:380px){.hero .votd{padding-inline:24px}.hero .votd .vacts{gap:7px!important}.hero .votd .vacts .btn{width:44px!important;height:44px!important}}
 
 .hero .votd .star8{display:none!important}
+.hero .votd::after{content:none}
 /* tiles: gold hairline, small star mark, the saying leads */
 .tile{border-radius:16px}
 .tile .band,.tile.hikma .band{height:1px;margin:0 26px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.75}
