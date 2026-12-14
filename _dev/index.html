@@ -1128,6 +1128,10 @@ function resumeHtml(){var l=LS.get('hikam-last',null),x=l&&l.id&&byId(l.id);if(!
   return '<div class="resume"><a href="#s/'+x.id+'" data-act="say" data-id="'+x.id+'"><b>أكمل من حيث توقفت</b><span>'+esc(x.text.length>64?x.text.slice(0,62).replace(/\s+\S*$/,'')+'…':x.text)+'</span></a><button data-act="resumex" aria-label="إخفاء">✕</button></div>'}
 var QSUG=['الصبر','الصديق','الأم','العلم','الصمت','المال','الزواج','السعادة','الدعاء','الوقت'];
 function recentAdd(q){q=String(q||'').trim();if(q.length<2)return;var r=LS.get('hikam-recent',[]).filter(function(x){return x!==q});r.unshift(q);LS.set('hikam-recent',r.slice(0,5))}
+/* on iPhone the suggestions would hide (the field loses focus) before a click arrives, so they act on touch down */
+function doSug(v){doSug.t=Date.now();var q=$('#q');if(q)q.blur();S.q=v||'';S.topic='';S.kind='';S.shown=24;recentAdd(S.q);if(S.view!=='home'){nav('home')}else{render();window.scrollTo(0,0)}}
+doSug.t=0;
+['pointerdown','touchstart','mousedown'].forEach(function(t){document.addEventListener(t,function(e){var b=e.target.closest&&e.target.closest('.qsug button');if(!b)return;if(e.cancelable)e.preventDefault();if(Date.now()-doSug.t>700)doSug(b.dataset.v)},{passive:false})});
 function qsugHtml(){var r=LS.get('hikam-recent',[]);return '<div class="qsug" role="group" aria-label="اقتراحات البحث">'+r.map(function(w){return '<button class="rc" data-act="sug" data-v="'+esc(w)+'">'+esc(w)+'</button>'}).join('')+QSUG.filter(function(w){return r.indexOf(w)<0}).map(function(w){return '<button data-act="sug" data-v="'+esc(w)+'">'+w+'</button>'}).join('')+'</div>'}
 function qTopicsHtml(){if(!S.q||S.topic)return '';var m={};visible().forEach(function(x){if(x.topic)m[x.topic]=(m[x.topic]||0)+1});var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,8);if(k.length<2)return '';
   return '<div class="row trow qtp">'+k.map(function(t){return '<button class="chip" data-act="qtopic" data-v="'+esc(t)+'">'+esc(t)+' <small>'+nf(m[t])+'</small></button>'}).join('')+'</div>'}
@@ -2337,7 +2341,7 @@ document.addEventListener('click',function(e){
    case 'flshare':flShare();break;
    case 'fldel':if(S.fl){var dn=S.fl;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='اضغط مرة ثانية للتأكيد';break}FL.names=FL.names.filter(function(n){return n!==dn});Object.keys(FL.of).forEach(function(k){if(FL.of[k]===dn)delete FL.of[k]});S.fl='';flSave();render.keep=true;render();toast('حُذفت القائمة، والشذرات باقية في المفضلة')}break;
    case 'saygo':sayGo(id,+el.dataset.d||1);break;
-   case 'sug':S.q=el.dataset.v||'';S.topic='';S.kind='';S.shown=24;recentAdd(S.q);if(S.view!=='home'){nav('home')}else{render();window.scrollTo(0,0)}break;
+   case 'sug':if(Date.now()-doSug.t>700)doSug(el.dataset.v);break;
    case 'qtopic':S.topic=el.dataset.v||'';S.shown=24;render.keep=true;render();break;
    case 'resumex':LS.set('hikam-last',null);var rs=$('.resume');if(rs)rs.remove();break;
    case 'reel':openReel();break;
