@@ -6,6 +6,14 @@ import os
 LIKES=os.environ.get('HIKAM_LIKES') or (open('likes/url.txt').read().strip() if os.path.exists('likes/url.txt') else '')
 import hashlib
 SEEDV=hashlib.sha1(open('seed.js','rb').read()).hexdigest()[:10]  # new sayings change the URL, so no cache keeps the old list
+import glob
+MOREF=sorted(glob.glob('seed-more-*.js'),key=lambda f:int(re.findall(r'\d+',f)[0]))
+MOREU=[f+'?v='+hashlib.sha1(open(f,'rb').read()).hexdigest()[:10] for f in MOREF]
+KC=['hikma','mathal','tarfa'];MOREITEMS=[]
+for f in MOREF:
+    a=json.loads('['+re.findall(r'hikamMore\((.*)\);?\s*$',open(f).read(),re.S)[0]+']')
+    MOREITEMS+=[{'id':r[0],'kind':KC[r[1]],'text':r[2],'topic':a[2][r[3]]} for r in a[3]]
+TOTAL=len(json.loads(open('seed.js').read().split('=',1)[1].strip().rstrip(';')))+len(MOREITEMS)
 frag=open('index.html').read()
 i=frag.index('<main id="app">')
 head,body=frag[:i],frag[i:]
@@ -20,7 +28,7 @@ meta=f'''<!doctype html>
 <style>:root{{color-scheme:light;padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 <script src="config.js" defer></script>
 <script src="seed.js?v={SEEDV}" defer></script>
-<script>window.HIKAM_STATIC=true;window.HIKAM_LIKES='{LIKES}'</script>
+<script>window.HIKAM_STATIC=true;window.HIKAM_LIKES='{LIKES}';window.HIKAM_MORE={json.dumps(MOREU)};window.HIKAM_TOTAL={TOTAL}</script>
 <!-- Cloudflare Web Analytics -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "519420ff1f074d8d8b0c7c8aeeff84ca"}}'></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}});</script>
@@ -62,6 +70,7 @@ if os.path.exists('tools/shell.js'):
 if os.path.isdir('fonts'): shutil.copytree('fonts',OUT+'/fonts',dirs_exist_ok=True)
 if os.path.isdir('img'): shutil.copytree('img',OUT+'/img',dirs_exist_ok=True)
 shutil.copy('seed.js',OUT+'/seed.js')
+for f in MOREF: shutil.copy(f,OUT+'/'+f)
 if not os.path.exists(OUT+'/config.js'):
     open(OUT+'/config.js','w').write('''// بعد تجهيز Supabase ضع الرابط والمفتاح العام (anon) هنا. لا تضع مفتاح service_role أبدًا.
 window.HIKAM_CONFIG = {
@@ -104,7 +113,7 @@ if OGIDX:
         if os.path.exists(f'{OGD}/{k}.jpg') and os.path.abspath(OGD)!=os.path.abspath(OUT+'/og'): shutil.copy(f'{OGD}/{k}.jpg',OUT+f'/og/{k}.jpg')
     shutil.copy(OGD+'/index.json',OUT+'/og/index.json')
 OGI=lambda i:f'{URL}og/{i}.jpg?v={OGIDX[i][:6]}b' if i in OGIDX and os.path.exists(f'{OGD}/{i}.jpg') else f'{URL}icons/og-image.png?v=6'
-seed=json.loads(open('seed.js').read().split('=',1)[1].strip().rstrip(';'))
+seed=json.loads(open('seed.js').read().split('=',1)[1].strip().rstrip(';'))+MOREITEMS
 for n,x in enumerate(seed):
     t=x['text'].strip();short=t if len(t)<=110 else t[:108].rsplit(' ',1)[0]+'…'
     T=_h.escape(short,quote=True);full=_h.escape(t);i=x.get('id') or f'm{n+1}'

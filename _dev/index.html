@@ -726,6 +726,28 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var KEY='hikam-data-v3';
 var SEED=(window.HIKAM_SEED||[]).map(function(x,i){return {id:x.id||'m'+(i+1),kind:x.kind,text:x.text,topic:x.topic||'',note:x.note||'',source:x.source||'',created:x.created||(1759500000000-i*60000)}});
+/* the newer sayings come in separate files after the first paint, so the page opens as fast as before */
+var MOREQ=(window.HIKAM_MORE||[]).slice(),MOREBUF={},MORENEXT=0,MORELEFT=MOREQ.length,KCODE=['hikma','mathal','tarfa'];
+function tot(){var n=real().length;return MORELEFT?Math.max(n,window.HIKAM_TOTAL||0):n}
+function moreApply(c){
+  var rows=c.rows.map(function(r,i){return {id:r[0],kind:KCODE[r[1]]||'hikma',text:r[2],topic:c.topics[r[3]]||'',note:r[4]||'',source:'',created:1759500000000-(c.start+i)*60000}});
+  SEED=SEED.concat(rows);
+  if(S.fromSeed){S.items=S.items.concat(rows.map(clean));if(S.remote)applyRemote(S.remote)}
+}
+function moreShow(){
+  if(!S.ready)return;var v=S.view,ae=document.activeElement,typing=ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
+  if(v==='home'||v==='topic'){if(typing||window.scrollY>40)renderList();else{render.keep=true;render()}}
+  else if(v==='topics'||v==='fav'||(v==='say'&&$('.sayload'))){render.keep=true;render()}
+}
+window.hikamMore=function(k,start,topics,rows){
+  MOREBUF[k]={start:start,topics:topics,rows:rows};var did=false;
+  while(MOREBUF[MORENEXT]){moreApply(MOREBUF[MORENEXT]);delete MOREBUF[MORENEXT];MORENEXT++;MORELEFT--;did=true}
+  if(did)moreShow();
+  if(!MORELEFT)setTimeout(warmSearch,1500);
+};
+/* prepare the search text in small idle slices so the first keystroke is not slow */
+function warmSearch(){var i=0;(function step(){var L=S.items,t=Date.now();while(i<L.length&&Date.now()-t<8)nkey(L[i++]);if(i<L.length)setTimeout(step,40)})()}
+function loadMore(){if(loadMore.done||!S.fromSeed)return;loadMore.done=true;MOREQ.forEach(function(u){var e=document.createElement('script');e.src=u;e.async=true;e.onerror=function(){MORELEFT=0;moreShow()};document.head.appendChild(e)})}
 var KIND={hikma:'حكمة',mathal:'مثل',tarfa:'طرفة',ghazal:'لطيفة'};
 var KINDS=[['hikma','حِكم','حكمة'],['mathal','أمثال','مثلًا'],['tarfa','طرائف','طرفة']];
 var KLAB={hikma:'حِكمة',mathal:'مَثَل',tarfa:'طُرفة',ghazal:'لَطيفة'};
@@ -791,7 +813,7 @@ function applyRemote(j){
 }
 function loadRemote(){
   if(!apiOn()||!window.fetch)return;
-  fetch(LIKES+'/content').then(function(r){return r.json()}).then(function(j){applyRemote(j);render.keep=true;render()}).catch(function(){});
+  fetch(LIKES+'/content').then(function(r){return r.json()}).then(function(j){S.remote=j;applyRemote(j);render.keep=true;render()}).catch(function(){});
 }
 function putMany(list){
   list=list.map(clean);
@@ -825,9 +847,9 @@ function loadRole(session){
 function startLocal(){
   S.mode='local';var d=LS.get(KEY,null);
   if(!LIKES&&d&&Array.isArray(d.items)){S.items=d.items.map(clean);S.settings=Object.assign(S.settings,d.settings||{})}
-  if(!S.items.length)S.items=SEED.length?SEED.map(clean):SAMPLES.slice();
+  if(!S.items.length){S.items=SEED.length?SEED.map(clean):SAMPLES.slice();S.fromSeed=!!SEED.length}
   S.canEdit=LIKES?!!LS.get('hikam-key',''):!!LS.get('hikam-demo-admin',false);S.isOwner=S.canEdit;
-  S.ready=true;route();render();maybeWelcome();loadLikes();loadRemote();
+  S.ready=true;route();render();maybeWelcome();loadLikes();loadRemote();setTimeout(loadMore,60);
   if(LIKES&&S.canEdit)adm('login').catch(function(){})
 }
 /* ---------- likes: public counts kept by a Cloudflare Worker + D1 (window.HIKAM_LIKES = its URL); each device likes a saying once ---------- */
@@ -862,7 +884,7 @@ function welcomeHtml(){
   var L=real().filter(function(x){return (x.kind==='hikma'||x.kind==='mathal')&&x.text.length<95}),v=L.length?L[Math.floor(Math.random()*L.length)]:null;
   return '<div id="wel" role="dialog" aria-modal="true" aria-label="مرحبًا"><div class="welbox">'+LOGO.replace('class="logo"','class="welseal"')+'<h1 class="weln">'+esc(siteName())+'</h1><div class="welorn"><span></span><i></i><span></span></div>'
    +(v?'<q class="welv">'+esc(v.text)+'</q><p class="welp">— '+esc(father())+' —</p>':'')
-   +'<p class="welc">'+nf(real().length)+' حكمة ومثل وطرفة</p><button class="btn primary welgo" data-act="welcomeclose">ادخل شذرات</button></div></div>';
+   +'<p class="welc">'+nf(tot())+' حكمة ومثل وطرفة</p><button class="btn primary welgo" data-act="welcomeclose">ادخل شذرات</button></div></div>';
 }
 function maybeWelcome(){
   if(!S.ready||S.canEdit||S.view!=='home'||location.hash.length>1||$('#wel')||LS.get('hikam-welcome',0)||!real().length)return;
@@ -883,20 +905,22 @@ function boot(){
 
 /* ---------- filtering ---------- */
 function topicsAll(){var m={};S.items.forEach(function(x){if(x.topic)m[x.topic]=(m[x.topic]||0)+1});return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).map(function(k){return [k,m[k]]})}
+var NCACHE=window.WeakMap?new WeakMap():null;
+function nkey(x){if(!NCACHE)return norm(x.text+' '+x.note+' '+x.topic);var v=NCACHE.get(x);if(v===undefined){v=norm(x.text+' '+x.note+' '+x.topic);NCACHE.set(x,v)}return v}
 function visible(){
   var q=norm(S.q),words=q?q.split(' '):[];
   var L=S.items.filter(function(x){
     if(S.kind&&x.kind!==S.kind)return false;
     if(S.topic&&x.topic!==S.topic)return false;
     if(S.onlyFav&&!S.fav[x.id])return false;
-    if(words.length){var h=norm(x.text+' '+x.note+' '+x.topic);return words.every(function(w){return h.indexOf(w)>-1})}
+    if(words.length){var h=nkey(x);return words.every(function(w){return h.indexOf(w)>-1})}
     return true});
   if(S.sort==='new')L.sort(function(a,b){return b.created-a.created});
   else if(S.sort==='old')L.sort(function(a,b){return a.created-b.created});
   else if(S.sort==='top')L.sort(function(a,b){return (S.likes[b.id]||0)-(S.likes[a.id]||0)});
   else if(S.sort==='short')L.sort(function(a,b){return a.text.length-b.text.length});
-  else if(S.sort==='az')L.sort(function(a,b){return norm(a.text).localeCompare(norm(b.text),'ar')});
-  else if(S.sort==='rand'){var seed=S.seed||1;L.sort(function(a,b){return hash(a.id+seed)-hash(b.id+seed)})}
+  else if(S.sort==='az')L.sort(function(a,b){return nkey(a).localeCompare(nkey(b),'ar')});
+  else if(S.sort==='rand'){var seed=S.seed||1,hk={};L.forEach(function(x){hk[x.id]=hash(x.id+seed)});L.sort(function(a,b){return hk[a.id]-hk[b.id]})}
   return L;
 }
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -1026,7 +1050,7 @@ function sampleNote(){
   if(S.offline)bits.push('<span>تعرض آخر نسخة محفوظة لأن الاتصال غير متاح.</span>');
   return bits.length?'<div class="note-bar">'+bits.join('')+'</div>':'';
 }
-function footerHtml(){return '<footer><div class="sadu" aria-hidden="true"></div><div>'+esc(siteName())+' · من أقوال '+esc(father())+' · '+nf(real().length)+' من الحكم والأمثال · <button class="linkb" data-act="goabout">عن شذرات</button></div>'+(isApp()?'':'<button class="linkb" data-act="insthelp">أضف الموقع كتطبيق على جوالك</button>')+'</footer>'}
+function footerHtml(){return '<footer><div class="sadu" aria-hidden="true"></div><div>'+esc(siteName())+' · من أقوال '+esc(father())+' · '+nf(tot())+' من الحكم والأمثال · <button class="linkb" data-act="goabout">عن شذرات</button></div>'+(isApp()?'':'<button class="linkb" data-act="insthelp">أضف الموقع كتطبيق على جوالك</button>')+'</footer>'}
 function homeView(){return topbar()+(S.q?'':mast())+'<div class="wrap'+(S.q?' qmode':'')+'">'+(S.q?'<h1 class="sr-only">نتائج البحث</h1>':'')+(S.q?'':sampleNote()+topLikedHtml())+filtersHtml()+'<div id="list">'+listHtml()+'</div>'+footerHtml()+'</div>'+(S.canEdit?'<button class="fab" data-act="add" aria-label="إضافة حكمة" title="إضافة حكمة">+</button>':'')+bbar()}
 
 function loginView(){
@@ -1177,6 +1201,16 @@ var TICO={
  'النجاح والإبداع':'<path d="M3 21h4v-4h4v-4h4V9h5"/><path d="M18 2.8l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2z"/>',
  'المال والاقتصاد':'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
  'السياسة والقيادة':'<circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/>',
+ 'الصداقة':'<path d="M2.5 8.5l4-2 4 1.5 1.5 1"/><path d="M21.5 8.5l-4-2-3.5 1.2-3.2 3a1.5 1.5 0 0 0 2.1 2.1l2.1-1.8"/><path d="M2.5 15l3 .5 4.2 3.6a1.6 1.6 0 0 0 2.1 0l5.2-4.6 4.5.5"/><path d="M15 11l3 3.2"/>',
+ 'المرأة':'<path d="M12 21v-8"/><path d="M12 13c-3 0-5-2.2-5-5.5V4l2.5 1.8L12 3l2.5 2.8L17 4v3.5c0 3.300-2 5.5-5 5.5z"/><path d="M12 19c-2.500 0-4-1.200-4.500-3 2 0 3.500.6 4.500 2M12 19c2.500 0 4-1.200 4.500-3-2 0-3.500.6-4.500 2"/>',
+ 'الكرم':'<path d="M9 9.500h6l2.200 9a1.500 1.500 0 0 1-1.500 2H8.300a1.500 1.500 0 0 1-1.500-2z"/><path d="M9.500 9.500L11 6h2l1.500 3.500"/><path d="M12 6V3.500"/><path d="M9 11L4.500 7.500 3 9"/><path d="M15.600 12.500c3.400-.5 4.400 2 3.400 4.200-.5 1-1.400 1.600-2.400 1.800"/>',
+ 'الظلم والعدل':'<path d="M12 3.500V21M7.500 21h9"/><path d="M4.500 7l7.500-2 7.500 2"/><path d="M4.500 7L2 13.500a2.600 2.600 0 0 0 5 0zM19.500 7L17 13.500a2.600 2.600 0 0 0 5 0z"/>',
+ 'الموت والآخرة':'<path d="M2.500 17h19M6 20.500h12"/><path d="M6.500 17a5.500 5.500 0 0 1 11 0"/><path d="M12 5.500v2.500M4.600 9.600l1.800 1.800M19.400 9.600l-1.800 1.800"/>',
+ 'الدعاء':'<path d="M11 20c-3.500 0-6-2-6.500-5.500L3.500 8.500a1.300 1.300 0 0 1 2.600-.4l1 4.400"/><path d="M7.100 12.500L6.500 5.500a1.300 1.300 0 0 1 2.600-.2l.9 6.200"/><path d="M13 20c3.500 0 6-2 6.500-5.500l1-6a1.300 1.300 0 0 0-2.600-.4l-1 4.400"/><path d="M16.900 12.500l.6-7a1.300 1.300 0 0 0-2.600-.2l-.9 6.200"/><path d="M11 20c0-2.500-.4-4.500-1-6M13 20c0-2.500.4-4.500 1-6"/>',
+ 'العمل':'<rect x="3" y="7.500" width="18" height="12.500" rx="2"/><path d="M9 7.500V5.500a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 5.500v2"/><path d="M3 12.500c3 1.500 6 2.200 9 2.200s6-.7 9-2.200"/><path d="M12 13.500v2.200"/>',
+ 'الشباب والشيخوخة':'<path d="M6.500 21v-6"/><path d="M6.500 16.500c-2.500 0-4-1.500-4-4 2.500 0 4 1.500 4 4zM6.500 15c0-2.500 1.500-4 4-4 0 2.500-1.500 4-4 4z"/><path d="M17 21v-8"/><path d="M17 13a4.500 4.500 0 0 1-4.300-5.800 3.800 3.800 0 0 1 4.300-4.700 3.800 3.800 0 0 1 4.300 4.700A4.500 4.500 0 0 1 17 13z"/><path d="M17 17l2-2"/>',
+ 'السعادة':'<circle cx="12" cy="12" r="4.500"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/>',
+ 'الأمل والتفاؤل':'<path d="M3 20.500c2.500-3 5.500-4.500 9-4.500s6.500 1.500 9 4.500"/><path d="M12 16V9"/><path d="M12 12c-3 0-4.500-1.800-4.500-4.500 3 0 4.500 1.800 4.500 4.500zM12 9.500c0-3 1.500-5 4.500-5 0 3-1.500 5-4.500 5z"/>',
  'طرائف':'<circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M8.5 9.5h.01M15.5 9.5h.01" stroke-width="2.6"/>'
 };
 function ticon(t){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(TICO[t]||'<path d="M10 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v3l3-3V9a2 2 0 0 0-2-2zM20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v3l3-3V9a2 2 0 0 0-2-2z"/>')+'</svg>'}
@@ -1184,7 +1218,7 @@ function topicView(){
   var n=visible().length,t=S.topic||(S.kind==='tarfa'?'الطرائف':'المواضيع');
   return topbar()+'<div class="wrap page tpage"><div class="crumbs"><button class="ib backb" data-act="back" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>'+pageHead(esc(t),nf(n)+(S.kind==='tarfa'&&!S.topic?' طرفة':' شذرة'))+'<div id="list">'+listHtml()+'</div></div>'+bbar();
 }
-var TGROUPS=[['الإيمان والأخلاق',['الإيمان والعبادة','الأخلاق والآداب','الصبر والشدائد']],['العقل والنفس',['العقل والحكمة','العلم والثقافة','الكلام والصمت','الصحة والنفس']],['العلاقات الاجتماعية',['العلاقات والناس','التربية والأسرة','الحياة الزوجية']],['الحياة والعمل',['الحياة والزمن','النجاح والإبداع','المال والاقتصاد','السياسة والقيادة']]];
+var TGROUPS=[['الإيمان والأخلاق',['الإيمان والعبادة','الأخلاق والآداب','الصبر والشدائد','الكرم','الظلم والعدل','الدعاء','الموت والآخرة']],['العقل والنفس',['العقل والحكمة','العلم والثقافة','الكلام والصمت','الصحة والنفس','السعادة','الأمل والتفاؤل']],['العلاقات الاجتماعية',['العلاقات والناس','الصداقة','التربية والأسرة','الحياة الزوجية','المرأة']],['الحياة والعمل',['الحياة والزمن','النجاح والإبداع','العمل','المال والاقتصاد','السياسة والقيادة','الشباب والشيخوخة']]];
 function topicsView(){
   var tps=topicsAll(),hues=['madder','gold','indigo','ok'],cnt={},hi=0;tps.forEach(function(t){cnt[t[0]]=t[1]});
   var ex=function(f){var e=real().filter(f).sort(function(a,b){return (b.star?1:0)-(a.star?1:0)||a.text.length-b.text.length})[0];return e?'<q>'+esc(e.text.length>70?e.text.slice(0,68).replace(/\s+\S*$/,'')+'…':e.text)+'</q>':''};
@@ -1196,7 +1230,7 @@ function topicsView(){
   var nt=real().filter(function(x){return x.kind==='tarfa'}).length;
   var tar=nt?'<button class="tcard h-indigo" data-act="pick" data-v="" data-k="tarfa"><span class="tic">'+ticon('طرائف')+'</span><span class="tx"><b>الطرائف</b><small>'+nf(nt)+' طرفة</small></span>'+ex(function(x){return x.kind==='tarfa'})+'</button>':'';
   if(rest.length||tar)html+='<section class="tgroup"><h2 class="tgh">'+(rest.length?'وغير ذلك':'للترويح')+'</h2><div class="tgrid">'+rest.map(card).join('')+tar+'</div></section>';
-  var tv=LS.get('hikam-tview','rows');return topbar()+'<div class="wrap page tview'+(tv==='grid'?' tv-grid':'')+'">'+pageHead('المواضيع',nf(tps.length)+' موضوعًا تجمع '+nf(real().length)+' شذرة')+'<div class="tvsw" role="group" aria-label="طريقة العرض">'+'<button data-act="tview" data-v="rows" aria-label="صفوف" aria-pressed="'+(tv==='rows')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>صفوف</span></button>'+'<button data-act="tview" data-v="grid" aria-label="مربعات" aria-pressed="'+(tv==='grid')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>مربعات</span></button>'+'</div>'+html+'</div>'+bbar();
+  var tv=LS.get('hikam-tview','rows');return topbar()+'<div class="wrap page tview'+(tv==='grid'?' tv-grid':'')+'">'+pageHead('المواضيع',nf(tps.length)+' موضوعًا تجمع '+nf(tot())+' شذرة')+'<div class="tvsw" role="group" aria-label="طريقة العرض">'+'<button data-act="tview" data-v="rows" aria-label="صفوف" aria-pressed="'+(tv==='rows')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>صفوف</span></button>'+'<button data-act="tview" data-v="grid" aria-label="مربعات" aria-pressed="'+(tv==='grid')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>مربعات</span></button>'+'</div>'+html+'</div>'+bbar();
 }
 var ABOUT_BIO='وُلد الدكتور عبدالعزيز فيصل المطوع عام ١٩٤٥م. تخرّج في المعهد الديني في ستينيات القرن الماضي، ثم نال البكالوريوس من جامعة أم القرى، والماجستير من الجامعة الإسلامية بالمدينة المنورة، والدكتوراه في التفسير وعلوم القرآن من كلية الشريعة بجامعة الأزهر نحو عام ١٩٨٥م.\n\nسافر إلى الهند داعيًا وأقام فيها سنة. وعُيّن عضوًا في هيئة التدريس بكلية الشريعة في جامعة الكويت نحو عام ١٩٨٦م، وألقى في أروقتها محاضرات ودروسًا كثيرة، حتى تقاعد نحو عام ٢٠٢٠م.';  /* نبذة عن المؤلف: فقرات يفصل بينها سطر فارغ */
 function aboutView(){
@@ -1219,6 +1253,7 @@ function aboutView(){
 }
 function sayView(){
   var v=byId(S.sid);
+  if(!v&&MORELEFT)return topbar()+'<div class="wrap page sayload">'+pageHead('لحظة…','جارٍ تحميل الشذرة.')+'</div>'+bbar();
   if(!v)return topbar()+'<div class="wrap page">'+pageHead('غير موجودة','لم نجد هذه الحكمة، ربما حُذفت.')+'<div class="more"><button class="btn primary" data-act="top">الرئيسية</button></div></div>'+bbar();
   var fav=!!S.fav[v.id],rel=real().filter(function(x){return x.topic&&x.topic===v.topic&&x.id!==v.id});
   for(var i=rel.length-1;i>0;i--){var j=Math.floor(hash(v.id+i)%(i+1)),t=rel[i];rel[i]=rel[j];rel[j]=t}
