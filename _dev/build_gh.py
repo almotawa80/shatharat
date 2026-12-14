@@ -80,7 +80,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
 });
 ''')
-json.dump({"name":"شذرات","short_name":"شذرات","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#f4efe7","theme_color":"#9b2c1f",
+json.dump({"name":"شذرات","short_name":"شذرات","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#efe5d3","theme_color":"#9b2c1f",
  "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},
  open(OUT+'/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
 # data SQL
