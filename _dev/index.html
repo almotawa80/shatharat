@@ -670,6 +670,10 @@ html.vback::view-transition-image-pair(root),html.vfwd::view-transition-image-pa
 .qsug button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.95rem;cursor:pointer}.qsug button.rc{border-color:var(--gold);color:var(--madder)}
 .qtp{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}.qtp::-webkit-scrollbar{display:none}.qtp .chip{flex:none}.qtp .chip small{opacity:.7;margin-inline-start:4px}
 @media (hover:none){.tile .body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+.flbar2{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.flbar2::-webkit-scrollbar{display:none}.flbar2 .chip{flex:none}.flbar2 .chip small{opacity:.7;margin-inline-start:4px}.flbar2 .flnew{border-style:dashed;color:var(--madder)}
+.fltools{display:flex;gap:8px;margin:0 0 14px}.fltools .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:.92rem}.fltools .btn svg{width:18px;height:18px}
+.flform{display:flex;gap:8px;margin-top:8px}.flform input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 14px;font:inherit;font-size:16px}.flform .btn{flex:none;border-radius:12px}
+.shsheet .shrow .shic{color:var(--madder);font-weight:700}
 /* full-screen browse */
 .reelb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--madder);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}.reelb svg{width:20px;height:20px}
 html.reeling,html.reeling body{overflow:hidden}
@@ -1260,12 +1264,35 @@ function flashView(){
    +'<div class="flbar"><button class="btn ic" data-act="flashprev" aria-label="السابقة" title="السابقة"'+(S.fi>0?'':' disabled')+'>'+FUNDO+'</button><button class="btn primary" data-act="flashnext">شذرة أخرى</button><button class="btn ic" data-act="card" data-id="'+v.id+'" aria-label="مشاركة كصورة" title="مشاركة كصورة">'+NAVI.share+'</button></div>':'<div class="empty">لا توجد حكم بعد.</div>')
    +'</div>'+bbar();
 }
+/* favourites can be sorted into named lists, kept on this device */
+var FL=LS.get('hikam-flists',{names:[],of:{}});if(!FL||!FL.names)FL={names:[],of:{}};
+function flSave(){LS.set('hikam-flists',FL)}
 function favView(){
-  var L=real().filter(function(x){return S.fav[x.id]});
-  return topbar()+'<div class="wrap page">'+pageHead('مفضلتي',L.length?nf(L.length)+' محفوظة على هذا الجهاز':'')
-   +(L.length?'<div class="grid">'+L.map(tileHtml).join('')+'</div>':'<div class="empty fempty">'+NAVI.bm+'<p>لم تحفظ شيئًا بعد.</p><p>اضغط علامة الحفظ على أي حكمة لتجدها هنا.</p><div class="more"><button class="btn primary" data-act="top">تصفّح الحكم</button></div></div>')
+  var all=real().filter(function(x){return S.fav[x.id]}),cur=S.fl&&FL.names.indexOf(S.fl)>-1?S.fl:'';S.fl=cur;
+  var cnt={};all.forEach(function(x){var n=FL.of[x.id];if(n&&FL.names.indexOf(n)>-1)cnt[n]=(cnt[n]||0)+1});
+  var L=cur?all.filter(function(x){return FL.of[x.id]===cur}):all;
+  var chip=function(v,t,n){return '<button class="chip" data-act="flpick" data-v="'+esc(v)+'" aria-pressed="'+(cur===v)+'">'+esc(t)+' <small>'+nf(n)+'</small></button>'};
+  var bar=all.length?'<div class="flbar2">'+chip('','الكل',all.length)+FL.names.map(function(n){return chip(n,n,cnt[n]||0)}).join('')+'<button class="chip flnew" data-act="flnew">＋ قائمة جديدة</button></div>'
+    +(L.length?'<div class="fltools"><button class="btn ghost" data-act="flshare">'+NAVI.share+'<span>مشاركة '+(cur?'القائمة':'الكل')+'</span></button>'+(cur?'<button class="btn ghost" data-act="fldel">حذف القائمة</button>':'')+'</div>':''):'';
+  var tile=function(x){return tileHtml(x).replace('<span class="sp"></span>','<span class="sp"></span><button class="ib flmv" data-act="flmove" data-id="'+x.id+'" aria-label="نقل إلى قائمة" title="نقل إلى قائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>')};
+  return topbar()+'<div class="wrap page">'+pageHead('مفضلتي',all.length?nf(all.length)+' محفوظة على هذا الجهاز':'')+bar
+   +(L.length?'<div class="grid">'+L.map(tile).join('')+'</div>':all.length?'<div class="empty">هذه القائمة فارغة. اضغط علامة المجلد على أي شذرة محفوظة لتنقلها إليها.</div>':'<div class="empty fempty">'+NAVI.bm+'<p>لم تحفظ شيئًا بعد.</p><p>اضغط علامة الحفظ على أي حكمة لتجدها هنا.</p><div class="more"><button class="btn primary" data-act="top">تصفّح الحكم</button></div></div>')
    +'</div>'+bbar();
 }
+function flSheet(id){
+  var o=$('#ov');if(o)o.remove();o=document.createElement('div');o.id='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','قوائم المفضلة');
+  var x=id?byId(id):null,cur=x?FL.of[id]||'':'';
+  var row=function(v,t){return '<button class="shrow" data-act="flset" data-id="'+id+'" data-v="'+esc(v)+'"><span class="shic">'+(cur===v?'✓':'')+'</span><span><b>'+esc(t)+'</b></span></button>'};
+  o.innerHTML='<div class="tsheet shsheet"><div class="shead"><h3>'+(x?'نقل إلى قائمة':'قائمة جديدة')+'</h3><button class="pill sq" data-act="close" aria-label="إغلاق">✕</button></div>'
+   +(x?row('','بدون قائمة')+FL.names.map(function(n){return row(n,n)}).join(''):'')
+   +'<form class="flform" id="flform"><input id="flname" type="text" maxlength="24" placeholder="اسم قائمة جديدة، مثل: للأبناء" aria-label="اسم القائمة" enterkeyhint="done"><button class="btn primary" type="submit">'+(x?'أنشئ وانقل':'أنشئ')+'</button></form></div>';
+  document.body.appendChild(o);document.body.style.overflow='hidden';ovOpen(o);o.addEventListener('click',function(e){if(e.target===o)closeStudio()});
+  $('#flform',o).addEventListener('submit',function(e){e.preventDefault();var n=$('#flname',o).value.replace(/\s+/g,' ').trim();if(!n)return;if(FL.names.indexOf(n)<0){if(FL.names.length>=12){toast('الحد الأقصى ١٢ قائمة');return}FL.names.push(n)}if(x)FL.of[id]=n;S.fl=x?S.fl:n;flSave();closeStudio();render.keep=true;render();toast(x?'نُقلت إلى «'+n+'»':'أُنشئت القائمة «'+n+'»')});
+  if(!x){var inp=$('#flname',o);if(inp)inp.focus()}
+}
+function flShare(){var cur=S.fl||'',L=real().filter(function(x){return S.fav[x.id]&&(!cur||FL.of[x.id]===cur)});if(!L.length)return;
+  var t=(cur?cur+'\n\n':'')+L.map(function(x){return '«'+x.text+'»'}).join('\n\n')+'\n\n— '+father()+'\n'+(window.HIKAM_STATIC?location.origin+location.pathname:'');
+  if(navigator.share){navigator.share({text:t}).catch(function(){})}else{try{navigator.clipboard.writeText(t).then(function(){toast('نُسخت القائمة')},function(){toast('تعذر النسخ')})}catch(e){toast('تعذر النسخ')}}}
 /* complete-the-saying quiz: the first part of a saying, three possible endings */
 function mkQuiz(){
   var pool=real().filter(function(x){var n=x.text.split(/\s+/).length;return n>=7&&n<=24});if(pool.length<4)return null;
@@ -2303,6 +2330,12 @@ document.addEventListener('click',function(e){
    case 'skip':e.preventDefault();var tg=$('#app .wrap.page')||$('#filters')||$('#app .wrap');if(tg){tg.setAttribute('tabindex','-1');tg.focus();tg.scrollIntoView({block:'start'})}break;
    case 'gosearch':S.q='';nav('home');setTimeout(function(){var q=$('#q');if(q)q.focus()},60);break;
    case 'more':S.shown+=24;renderList();break;
+   case 'flpick':S.fl=el.dataset.v||'';render.keep=true;render();break;
+   case 'flnew':flSheet('');break;
+   case 'flmove':flSheet(id);break;
+   case 'flset':if(el.dataset.v)FL.of[id]=el.dataset.v;else delete FL.of[id];flSave();closeStudio();render.keep=true;render();break;
+   case 'flshare':flShare();break;
+   case 'fldel':if(S.fl){var dn=S.fl;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='اضغط مرة ثانية للتأكيد';break}FL.names=FL.names.filter(function(n){return n!==dn});Object.keys(FL.of).forEach(function(k){if(FL.of[k]===dn)delete FL.of[k]});S.fl='';flSave();render.keep=true;render();toast('حُذفت القائمة، والشذرات باقية في المفضلة')}break;
    case 'saygo':sayGo(id,+el.dataset.d||1);break;
    case 'sug':S.q=el.dataset.v||'';S.topic='';S.kind='';S.shown=24;recentAdd(S.q);if(S.view!=='home'){nav('home')}else{render();window.scrollTo(0,0)}break;
    case 'qtopic':S.topic=el.dataset.v||'';S.shown=24;render.keep=true;render();break;
