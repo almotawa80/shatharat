@@ -622,15 +622,8 @@ footer .sadu{height:14px;background-size:28px 14px;margin-inline:0;border-radius
 .hero .votd{--vg:var(--hero-gold);padding:30px 30px 26px;border-radius:14px}
 .hero .votd::before{inset:8px;border:1px solid var(--vg);border-radius:6px;opacity:.6}
 .hero .votd::after{content:"";position:absolute;inset:13px;border:1px solid var(--vg);border-radius:3px;opacity:.28;pointer-events:none}
-.hero .votd .star8{width:13px;height:13px;opacity:.85;color:var(--vg);background:var(--vg);-webkit-mask:var(--star8m) center/contain no-repeat;mask:var(--star8m) center/contain no-repeat}
-.hero .votd .star8 svg{display:none}.hero .votd .star8{display:block!important}
-.hero .votd .star8.a,.hero .votd .star8.b{top:21px}.hero .votd .star8.c,.hero .votd .star8.d{top:auto;bottom:21px}
-.hero .votd .star8.a,.hero .votd .star8.c{inset-inline-start:21px}.hero .votd .star8.b,.hero .votd .star8.d{inset-inline-end:21px}
-.hero .votd .eyebrow{gap:0;font-size:.92rem}
+.hero .votd .eyebrow{gap:12px;font-size:.92rem}
 .hero .votd .eyebrow::before,.hero .votd .eyebrow::after{width:58px;opacity:.55}
-.hero .votd .eyebrow b{position:relative;font-weight:600;color:var(--vg);border:1px solid color-mix(in srgb,var(--vg) 70%,transparent);border-radius:4px;padding:1px 18px 3px;margin-inline:14px;box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px color-mix(in srgb,var(--vg) 25%,transparent)}
-.hero .votd .eyebrow b::before,.hero .votd .eyebrow b::after{content:"";position:absolute;top:50%;width:6px;height:6px;background:var(--vg);transform:translateY(-50%) rotate(45deg)}
-.hero .votd .eyebrow b::before{inset-inline-start:-12px}.hero .votd .eyebrow b::after{inset-inline-end:-12px}
 .hero .votd q{margin:14px auto 10px}
 .hero .votd .by{display:flex;align-items:center;justify-content:center;gap:12px}
 .hero .votd .by::before,.hero .votd .by::after{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);opacity:.75}
@@ -643,6 +636,8 @@ footer .sadu{height:14px;background-size:28px 14px;margin-inline:0;border-radius
 .hero .votd .vacts .btn[aria-pressed="true"]{background:color-mix(in srgb,var(--vg) 16%,transparent)}
 .hero .votd .vacts .btn svg{width:22px;height:22px}
 @media (max-width:380px){.hero .votd{padding-inline:24px}.hero .votd .vacts{gap:7px!important}.hero .votd .vacts .btn{width:44px!important;height:44px!important}}
+
+.hero .votd .star8{display:none!important}
 /* tiles: gold hairline, small star mark, the saying leads */
 .tile{border-radius:16px}
 .tile .band,.tile.hikma .band{height:1px;margin:0 26px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.75}
