@@ -15,7 +15,7 @@ for(const id of ids){const x=by[id];if(!x)continue;const hsh=crypto.createHash('
  fs.writeFileSync('og/_t.html',`<!doctype html><html dir="rtl"><head><style>
  @font-face{font-family:A;font-weight:700;src:url(../fonts/amiri-arabic-700-normal.woff2)}@font-face{font-family:R;font-weight:700;src:url(../fonts/aref-ruqaa-arabic-700-normal.woff2)}@font-face{font-family:K;font-weight:600;src:url(../fonts/reem-kufi-arabic-600-normal.woff2)}
  html{overflow:hidden}body{margin:0;width:1200px;height:630px;position:relative;overflow:hidden;background:url(../tools/og-sadu.jpg) 0 0/1200px 630px;font-family:A;text-align:center}
- .q{position:absolute;inset-inline:110px;top:96px;bottom:160px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+ .q{position:absolute;inset-inline:110px;top:56px;bottom:120px;display:flex;flex-direction:column;justify-content:center;align-items:center}
  .lab{display:flex;align-items:center;gap:14px;font-family:K;font-weight:600;font-size:26px;color:#8e1f1f;margin-bottom:6px}.lab:before,.lab:after{content:"";width:60px;height:2px;background:#8e1f1f;opacity:.8}
  .q p{margin:0;font-size:${fs1}px;line-height:1.6;color:#231a16;font-weight:700;text-wrap:balance;max-width:940px}
  .by{margin-top:10px;font-family:R;font-size:34px;color:#8e1f1f;font-weight:700}
