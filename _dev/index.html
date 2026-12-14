@@ -1762,7 +1762,7 @@ CFONTS=CFONTS.slice(0,5);if(!(ST.font<CFONTS.length))ST.font=0;
 /* ---------- picture card backgrounds (text-free art made in ChatGPT): the top and bottom ornaments keep their scale and the plain middle stretches, so one picture fits every card size ---------- */
 var CIMG={},CIP={n:'عاجي',a:'#f9f2e7',c:'#b49762',ink:'#1f2523',acc:'#143a30',sub:'#6a5a44'};
 /* [id, name, picture, palette, where the top ornament ends, where the bottom ornament starts] as fractions of the picture's height */
-var CIMGS=[['sahra','صحراء','img/cards/sahra.jpg',{n:'غروب',a:'#f6dfc2',c:'#b8823a',ink:'#2e2116',acc:'#9a5a30',sub:'#7a6452'},.17,.8],['najma','نجمة','img/cards/najma.jpg',{n:'عاجي',a:'#fbeedb',c:'#1f4e46',ink:'#1a2422',acc:'#1f5a4e',sub:'#5b6a66'},.25,.84],['iqtibas','اقتباس','img/cards/iqtibas.jpg',{n:'عاجي',a:'#f7ecd8',c:'#9b2c1f',ink:'#1d2230',acc:'#9b2c1f',sub:'#5d6577'},.24,.86],['andalus','أندلسي','img/cards/andalus.jpg',{n:'عاجي',a:'#fcf0da',c:'#a8822f',ink:'#22201a',acc:'#8a6a28',sub:'#6f6553'},.33,.9],['qalam','قلم','img/cards/qalam.jpg',CIP,.17,.88],['mishkat','مشكاة','img/cards/mishkat.jpg',CIP,.26,.88],['rawda','روضة','img/cards/rawda.jpg',CIP,.14,.85],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead3',c:'#b8892b',ink:'#2a1f16',acc:'#8a2418',sub:'#6f5a44'},.12,.88],['muqarnas2','مقرنص','img/cards/muqarnas2.jpg',CIP,.3,.81]];
+var CIMGS=[['sadu','سدو','img/cards/sadu.jpg',{n:'صوف',a:'#f3e6cf',c:'#8e1f1f',ink:'#231a16',acc:'#8e1f1f',sub:'#6a5446'},.1,.8,null,1],['sahra','صحراء','img/cards/sahra.jpg',{n:'غروب',a:'#f6dfc2',c:'#b8823a',ink:'#2e2116',acc:'#9a5a30',sub:'#7a6452'},.17,.8],['najma','نجمة','img/cards/najma.jpg',{n:'عاجي',a:'#fbeedb',c:'#1f4e46',ink:'#1a2422',acc:'#1f5a4e',sub:'#5b6a66'},.25,.84],['iqtibas','اقتباس','img/cards/iqtibas.jpg',{n:'عاجي',a:'#f7ecd8',c:'#9b2c1f',ink:'#1d2230',acc:'#9b2c1f',sub:'#5d6577'},.24,.86],['andalus','أندلسي','img/cards/andalus.jpg',{n:'عاجي',a:'#fcf0da',c:'#a8822f',ink:'#22201a',acc:'#8a6a28',sub:'#6f6553'},.33,.9],['qalam','قلم','img/cards/qalam.jpg',CIP,.17,.88],['mishkat','مشكاة','img/cards/mishkat.jpg',CIP,.26,.88],['rawda','روضة','img/cards/rawda.jpg',CIP,.14,.85],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead3',c:'#b8892b',ink:'#2a1f16',acc:'#8a2418',sub:'#6f5a44'},.12,.88],['muqarnas2','مقرنص','img/cards/muqarnas2.jpg',CIP,.3,.81]];
 function cimgLoad(){CIMGS.forEach(function(d){if(CIMG[d[0]])return;var im=new Image();im.onload=function(){THC={};if(ST.x&&$('#cardimg')){thumbs();redraw(true)}};im.src=d[2];CIMG[d[0]]=im})}
 CIMGS.forEach(function(d){var t=TPL.filter(function(t){return t.id===d[0]})[0];if(t){t.name=d[1];t.pals=[d[3]]}else TPL.push({id:d[0],name:d[1],pals:[d[3]]})});
 var _paintPremium=paintPremium;paintPremium=function(c,id,W,H,K){
@@ -1773,7 +1773,10 @@ var _paintPremium=paintPremium;paintPremium=function(c,id,W,H,K){
     var x0=Math.max(W*.1,ox+dw*bx[0]),x1=Math.min(W*.9,ox+dw*(bx[0]+bx[2]));return [x0,oy+dh*bx[1],x1-x0,dh*bx[3]]}
   var nh=W/1092*1440;
   if(im&&im.complete&&im.naturalWidth){var iw=im.naturalWidth,ih=im.naturalHeight,s=W/iw,et=ih*Math.max(.25,ft+.02),eb=ih*Math.max(.25,1-fb+.02);nh=ih*s;
-    c.drawImage(im,0,0,iw,et,0,0,W,et*s);c.drawImage(im,0,ih-eb,iw,eb,0,H-eb*s,W,eb*s);c.drawImage(im,0,et,iw,ih-et-eb,0,et*s-1,W,H-(et+eb)*s+2)}
+    c.drawImage(im,0,0,iw,et,0,0,W,et*s);c.drawImage(im,0,ih-eb,iw,eb,0,H-eb*s,W,eb*s);if(d[7]){/* woven texture: repeat the middle band (every other copy mirrored) instead of stretching it */
+      var mh=ih-et-eb,top=et*s,bot=H-eb*s,y=top,k=0;c.save();c.beginPath();c.rect(0,top-1,W,bot-top+2);c.clip();
+      while(y<bot){if(k%2){c.save();c.translate(0,y+mh*s);c.scale(1,-1);c.drawImage(im,0,et,iw,mh,0,0,W,mh*s);c.restore()}else c.drawImage(im,0,et,iw,mh,0,y,W,mh*s);y+=mh*s;k++}
+      c.restore()}else c.drawImage(im,0,et,iw,ih-et-eb,0,et*s-1,W,H-(et+eb)*s+2)}
   var y0=nh*ft,y1=H-nh*(1-fb);return [W*.13,y0,W*.74,y1-y0];
 };
 /* ---------- «صمّم»: the card studio as a page of its own (took the place of the quiz tab; #quiz still opens for old links) ---------- */
