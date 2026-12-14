@@ -2072,7 +2072,20 @@ function paintPremium(c,id,W,H,K){
   }
   return null;
 }
+/* pictures chosen by what the saying talks about; LIBONLY ones are not offered as fixed designs, they only appear through «يناسب الشذرة» */
+var LIBONLY=['bahr'];
+var SUITW=[['bahr','بحر|بحار|سفينه|سفن|موج|امواج|شراع|غواص|لؤلؤ|ملاح|ساحل|شاطئ|مركب'],
+ ['nakhla','نخل|نخله|نخيل|شجر|شجره|اشجار|ثمر|ثمره|ثمار|غصن|اغصان|بستان|زرع|حصاد|بذره|بذور|تمر'],
+ ['sahra','صحراء|رمال|رمل|ابل|جمل|ناقه|بعير|قافله|باديه|خيمه'],
+ ['fanous','سراج|مصباح|شمعه|قنديل|فانوس|نور|ضياء'],
+ ['tafakkur','ليل|قمر|بدر|نجم|نجوم|هلال|ظلام|سماء']];
+var SUITRX=null;
+function suitWord(x){
+  if(!SUITRX)SUITRX=SUITW.map(function(w){return [w[0],new RegExp('(?:^|[^\u0621-\u064a])(?:وال|بال|كال|فال|لل|ال|و|ب|ل|ف|ك)?(?:'+w[1]+')(?:ه|ها|هم|ك|ي|نا|ات|ين|ان|ا)?(?![\u0621-\u064a])')]});
+  var t=String(x.text||'').replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'),best='',at=1e9;
+  SUITRX.forEach(function(w){var m=w[1].exec(t);if(m&&m.index<at){at=m.index;best=w[0]}});return best}
 function suitTpl(x){
+  var sw=suitWord(x);if(sw)return sw;
   if(/الإيمان|العبادة|الدين/.test(x.topic)||/الله/.test(x.text))return 'najma';
   if(/الزمن|الليل|العمر|الدهر|الحياة/.test(x.topic)||x.kind==='tarfa')return 'sahra';
   if(x.kind==='ghazal')return 'andalus';
@@ -2104,7 +2117,7 @@ var _paintPremium=paintPremium;paintPremium=function(c,id,W,H,K){
 VIEWS.design=1;
 NAVI.design='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1 .2-2.2 1.3-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>';
 S.dq='';
-function dSet(x){if(!x)return;ST.x=x;if(ST.auto||!ST.tpl)ST.tpl=suitTpl(x);var n=$('#dnow');if(n)n.innerHTML=dNowHtml();if($('#cardimg'))redraw(true)}
+function dSet(x){if(!x)return;ST.x=x;if(ST.auto||!ST.tpl)ST.tpl=suitTpl(x);var ac=$('.tauto canvas');if(ac){ac.dataset.th=suitTpl(x);thumbs()}var n=$('#dnow');if(n)n.innerHTML=dNowHtml();if($('#cardimg'))redraw(true)}
 function dNowHtml(){var x=ST.x;return '<q>'+esc(x.text.length>160?x.text.slice(0,158).replace(/\s+\S*$/,'')+'…':x.text)+'</q><small>'+KIND[x.kind]+(x.topic?' · '+esc(x.topic):'')+'</small>'}
 function dResHtml(){var q=norm(S.dq||'');if(!q)return '';var r=real().filter(function(x){return norm(x.text).indexOf(q)>-1}).slice(0,8);
   return r.length?r.map(function(x){return '<button class="dhit" data-act="dpick" data-id="'+x.id+'">'+esc(x.text.length>110?x.text.slice(0,108).replace(/\s+\S*$/,'')+'…':x.text)+'</button>'}).join(''):'<p class="dnone">لا توجد شذرة بهذه الكلمة.</p>'}
@@ -2139,7 +2152,7 @@ ST.tab='tpl';
 var INKS=[['','تلقائي'],['#1b1a17','أسود'],['#ffffff','أبيض'],['#f3e6c4','عاجي'],['#c9a03c','ذهبي'],['#9b2c1f','عنابي'],['#1d3a6e','كحلي'],['#145c45','زمردي'],['#5a3519','بني']];
 function optsHtml(){
   var t=tplOf(ST.tpl),h='';
-  if(ST.tab==='tpl')h='<div class="strip grid5">'+TPL.map(function(t){return '<button class="tpl" data-act="tpl" data-v="'+t.id+'" aria-pressed="'+(ST.tpl===t.id)+'" title="'+t.name+'"><canvas data-th="'+t.id+'" width="216" height="270"></canvas><span>'+t.name+'</span></button>'}).join('')+'</div>';
+  if(ST.tab==='tpl')h='<div class="strip grid5"><button class="tpl tauto" data-act="tplauto" aria-pressed="'+!!ST.auto+'" title="يناسب الشذرة"><canvas data-th="'+suitTpl(ST.x)+'" width="216" height="270"></canvas><span>يناسب الشذرة</span></button>'+TPL.filter(function(t){return LIBONLY.indexOf(t.id)<0}).map(function(t){return '<button class="tpl" data-act="tpl" data-v="'+t.id+'" aria-pressed="'+(!ST.auto&&ST.tpl===t.id)+'" title="'+t.name+'"><canvas data-th="'+t.id+'" width="216" height="270"></canvas><span>'+t.name+'</span></button>'}).join('')+'</div>';
   else if(ST.tab==='pal')h='<div class="strip grid4">'+t.pals.map(function(K,i){return '<button class="pal" data-act="pal" data-i="'+i+'" aria-pressed="'+((ST.pal[ST.tpl]||0)===i)+'" title="'+K.n+'"><i style="background:linear-gradient(135deg,'+K.a+','+(K.b||K.a)+')"><b style="background:'+K.acc+'"></b></i><span>'+K.n+'</span></button>'}).join('')+'</div>';
   else if(ST.tab==='font')h='<div class="slab">نوع الخط</div><div class="strip grid5">'+CFONTS.map(function(f,i){return '<button class="fnt" data-act="font" data-i="'+i+'" aria-pressed="'+(ST.font===i)+'"><b style="font-family:\''+f[1]+'\',serif">حكمة</b><span>'+f[0]+'</span></button>'}).join('')+'</div>'
    +'<div class="slab">لون الخط</div><div class="strip inks grid6">'+INKS6.map(function(k){var on=(ST.ink||'')===k[0];return '<button class="ink" data-act="ink" data-v="'+k[0]+'" aria-pressed="'+on+'" title="'+k[1]+'"><i'+(k[0]?' style="background:'+k[0]+'"':' class="auto"')+'></i><span>'+k[1]+'</span></button>'}).join('')+'</div>';
@@ -2395,6 +2408,7 @@ document.addEventListener('click',function(e){
    case 'del':if(el.dataset.sure){removeOne(id).then(function(){S.edit=null;S.adm='manage';render();toast('حُذفت')},function(){toast('تعذر الحذف')})}else{el.dataset.sure='1';el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(function(){if(el.isConnected){delete el.dataset.sure;el.textContent='حذف'}},4000)}break;
    case 'close':closeStudio();break;
    case 'tpl':ST.tpl=el.dataset.v;ST.auto=false;redraw();break;
+   case 'tplauto':ST.auto=true;ST.tpl=suitTpl(ST.x);redraw();break;
    case 'stab':ST.tab=el.dataset.v;var so3=$('#sopts');if(so3){so3.innerHTML=optsHtml();thumbs()}break;
    case 'size':ST.size=el.dataset.v;saveST();redraw();break;
    case 'igshare':igShare();break;
