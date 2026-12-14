@@ -1668,9 +1668,7 @@ function drawCard(cv,x,tplId,sizeId,opt){
   var b=paintBg(c,tplId,W,H,K),bx=b[0],by=b[1],bw=b[2],bh=b[3],CX=bx+bw/2;
   c.textAlign='center';c.textBaseline='middle';c.direction='rtl';
   var labH=0;
-  if(opt.label!==false){labH=W*0.05;c.fillStyle=K.acc;c.font='600 '+Math.round(W*0.04)+'px "Reem Kufi", sans-serif';
-    var lab=KLAB[x.kind]||'حِكمة';c.fillText(lab,CX,by+labH*0.5);
-    var lw=c.measureText(lab).width;c.fillRect(CX+lw/2+18,by+labH*0.5-1,W*0.08,2);c.fillRect(CX-lw/2-18-W*0.08,by+labH*0.5-1,W*0.08,2)}
+  if(opt.label!==false)labH=W*0.05;
   var nameSize=Math.round(W*0.052),siteSize=Math.round(W*0.024);
   var footH=nameSize*1.6+(opt.site?siteSize*2:0);
   var showNote=opt.note&&x.note,noteSize=Math.round(W*0.03),noteLines=[];
@@ -1687,6 +1685,10 @@ function drawCard(cv,x,tplId,sizeId,opt){
   if(bad()){lf=F[3]*0.86;fit(W*0.017)}
   /* every design centres the saying on the same line (the middle of the standard frame), so switching designs never moves it */
   var blk=lines.length*lh,mid=(H*0.2+labH*1.6+H*0.82-footH-noteH)/2,y0=Math.min(Math.max(mid-blk/2,top),bottom-blk);if(blk>avail)y0=top+(avail-blk)/2;var y=y0+lh/2;
+  /* the kind label always sits just above the saying, the same gap on every design and size */
+  if(labH){var ly=Math.max(by+labH*0.5,y0-labH*1.05);c.fillStyle=K.acc;c.font='600 '+Math.round(W*0.04)+'px "Reem Kufi", sans-serif';
+    var lab=KLAB[x.kind]||'حِكمة';c.fillText(lab,CX,ly);
+    var lw=c.measureText(lab).width;c.fillRect(CX+lw/2+18,ly-1,W*0.08,2);c.fillRect(CX-lw/2-18-W*0.08,ly-1,W*0.08,2)}
   c.fillStyle=opt.ink||K.ink;
   /* justified: every line but the last is spread to the width of the widest line, so both edges line up; the last line stays centred */
   var JT=0;lines.forEach(function(l){JT=Math.max(JT,c.measureText(l).width)});
