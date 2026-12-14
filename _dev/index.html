@@ -432,7 +432,8 @@ html{background:var(--hero-bg)}
 @media (max-width:520px){.tgrid>.tcard{flex-basis:100%}.tv-grid .tgrid>.tcard{flex:1 1 40%}}
 /* font tiles: room for tall Arabic glyphs */
 .fnt b{height:auto!important;min-height:42px;line-height:1.25!important;padding:6px 4px;overflow:visible;box-sizing:border-box}
-.mdiag{font:11px/1.4 ui-monospace,monospace;color:var(--muted);opacity:.75;padding:8px 6px 2px;word-break:break-all}
+/* no rubber-band pull: the header stays put and no blank band opens above it */
+html,body{overscroll-behavior-y:none}
 /* single saying page */
 .crumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .crumbs{align-items:center}
@@ -908,13 +909,6 @@ var ICO={
 };
 
 function themeMode(){return document.documentElement.dataset.theme||'auto'}
-function diagInfo(){try{var pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden';document.body.appendChild(pr);var cs=getComputedStyle(pr),it=cs.paddingTop,ib=cs.paddingBottom;pr.remove();
- var t=document.querySelector('.topbar'),tr=t?t.getBoundingClientRect():{top:-1,height:-1},m=document.getElementById('app'),mr=m.getBoundingClientRect(),vv=window.visualViewport;
- var prev=t&&t.previousElementSibling,pv=prev?(prev.tagName+'.'+prev.className+':'+Math.round(prev.getBoundingClientRect().height)):'-';
- return 'v2 app='+(isApp()?1:0)+' st='+it+'/'+ib+' tb='+Math.round(tr.top)+'/'+Math.round(tr.height)+' main='+Math.round(mr.top)+' sy='+Math.round(scrollY)+' ih='+innerHeight+' ch='+document.documentElement.clientHeight+' vv='+(vv?Math.round(vv.offsetTop)+'/'+Math.round(vv.height):'-')+' sc='+screen.width+'x'+screen.height+' bpt='+getComputedStyle(document.body).paddingTop+' hpt='+getComputedStyle(document.documentElement).paddingTop+' prev='+pv}catch(e){return 'err '+e.message}}
-/* iOS installed app: after rotating, the page layer can stay shifted down under a blank band while the page itself reports no scroll. Nudge the scroll so iOS redraws it in place. */
-(function(){if(!/iphone|ipad|ipod/i.test(navigator.userAgent)&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return;var t;function fix(){clearTimeout(t);t=setTimeout(function(){var y=window.scrollY;window.scrollTo(0,y+1);requestAnimationFrame(function(){window.scrollTo(0,y)})},350)}
-window.addEventListener('orientationchange',fix);window.addEventListener('resize',fix);window.addEventListener('pageshow',fix);document.addEventListener('visibilitychange',function(){if(!document.hidden)fix()})})();
 function menuHtml(){
   var inn=S.canEdit||S.email,m=themeMode();
   var tb=function(v,ic,l){return '<button data-act="setth" data-v="'+v+'" aria-pressed="'+(m===v)+'" title="'+l+'">'+ic+'<span>'+l+'</span></button>'};
@@ -926,7 +920,6 @@ function menuHtml(){
    +'<button class="mi" data-act="sharesite">'+NAVI.share+'مشاركة الموقع</button>'
    +(isApp()?'':'<button class="mi" data-act="insthelp">'+NAVI.phone+'أضفه كتطبيق</button>')
    +(S.canEdit?'<button class="mi" data-act="admin">'+NAVI.plus+'لوحة الإضافة</button>':'')
-   +'<div class="mdiag" dir="ltr">'+diagInfo()+'</div>'
    +(inn?'<button class="mi out" data-act="logout">'+NAVI.out+'تسجيل الخروج</button>':'<button class="mi in" data-act="login">'+NAVI.inI+'تسجيل الدخول</button>')
    +'</div>';
 }
