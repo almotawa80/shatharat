@@ -2073,19 +2073,33 @@ function paintPremium(c,id,W,H,K){
   return null;
 }
 /* pictures chosen by what the saying talks about; LIBONLY ones are not offered as fixed designs, they only appear through «يناسب الشذرة» */
-var LIBONLY=['bahr'];
+var LIBONLY=['bahr','kitab','mizan','bab','saa','tariq','masjid','matar','dallah','khail','shurouq','saqr','ward'];
 var SUITW=[['bahr','بحر|بحار|سفينه|سفن|موج|امواج|شراع|غواص|لؤلؤ|ملاح|ساحل|شاطئ|مركب'],
  ['nakhla','نخل|نخله|نخيل|شجر|شجره|اشجار|ثمر|ثمره|ثمار|غصن|اغصان|بستان|زرع|حصاد|بذره|بذور|تمر'],
  ['sahra','صحراء|رمال|رمل|ابل|جمل|ناقه|بعير|قافله|باديه|خيمه'],
  ['fanous','سراج|مصباح|شمعه|قنديل|فانوس|نور|ضياء'],
- ['tafakkur','ليل|قمر|بدر|نجم|نجوم|هلال|ظلام|سماء']];
+ ['tafakkur','ليل|قمر|بدر|نجم|نجوم|هلال|ظلام|سماء'],
+ ['kitab','كتاب|كتب|قلم|اقلام|حبر|قراءه|مكتبه|علم|علوم|عالم|علماء|معرفه|تعلم|تعليم'],
+ ['mizan','مال|اموال|ذهب|دينار|درهم|دراهم|سوق|تجاره|تاجر|فقر|فقير|غني|ثروه|ميزان'],
+ ['bab','بيت|بيوت|دار|ديار|باب|ابواب|نافذه|مفتاح|جار|جيران'],
+ ['saa','وقت|اوقات|ساعه|زمن|زمان|عمر|دهر|شباب|شيخوخه'],
+ ['tariq','طريق|طرق|درب|سفر|رحله|مسافر|جبل|جبال|قمه'],
+ ['masjid','مسجد|مساجد|صلاه|سجود|قران|محراب|مئذنه|دعاء'],
+ ['matar','مطر|امطار|غيث|سحاب|سحابه|غيم|غيوم|نهر|انهار|ينبوع|بئر|قطره|ماء|مياه'],
+ ['dallah','قهوه|دله|ضيف|ضيوف|ضيافه|كرم|كريم|كرام|مجلس|مجالس|ديوان|جود|صديق|اصدقاء|صداقه|صاحب|اصحاب'],
+ ['khail','خيل|خيول|حصان|فرس|فارس|فرسان|جواد|سيف|سيوف|شجاعه|شجاع|حرب|حروب|عدو|اعداء|درع|رمح'],
+ ['shurouq','شمس|فجر|صبح|صباح|شروق|شعاع|امل|تفاؤل'],
+ ['saqr','طير|طيور|طائر|صقر|صقور|نسر|عصفور|حمام|جناح|اجنحه'],
+ ['ward','ورد|ورده|ورود|زهر|زهره|زهور|ربيع|عطر|حديقه|ريحان']];
+/* no telling word in the saying: its topic decides */
+var SUITT={'العلم والثقافة':'kitab','العقل والحكمة':'kitab','المال والاقتصاد':'mizan','العمل':'mizan','الظلم والعدل':'mizan','الإيمان والعبادة':'masjid','الدعاء':'masjid','الحياة والزمن':'saa','الموت والآخرة':'saa','الشباب والشيخوخة':'saa','التربية والأسرة':'bab','الحياة الزوجية':'bab','الكرم':'dallah','الشجاعة والمروءة':'khail','السعادة':'ward','المرأة':'ward','الصداقة':'dallah','فعل الخير والإحسان':'matar','النجاح والإبداع':'tariq','الصبر والشدائد':'tariq','الأمل والتفاؤل':'shurouq'};
 var SUITRX=null;
 function suitWord(x){
   if(!SUITRX)SUITRX=SUITW.map(function(w){return [w[0],new RegExp('(?:^|[^\u0621-\u064a])(?:وال|بال|كال|فال|لل|ال|و|ب|ل|ف|ك)?(?:'+w[1]+')(?:ه|ها|هم|ك|ي|نا|ات|ين|ان|ا)?(?![\u0621-\u064a])')]});
   var t=String(x.text||'').replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'),best='',at=1e9;
   SUITRX.forEach(function(w){var m=w[1].exec(t);if(m&&m.index<at){at=m.index;best=w[0]}});return best}
 function suitTpl(x){
-  var sw=suitWord(x);if(sw)return sw;
+  var sw=suitWord(x)||SUITT[x.topic];if(sw)return sw;
   if(/الإيمان|العبادة|الدين/.test(x.topic)||/الله/.test(x.text))return 'najma';
   if(/الزمن|الليل|العمر|الدهر|الحياة/.test(x.topic)||x.kind==='tarfa')return 'sahra';
   if(x.kind==='ghazal')return 'andalus';
@@ -2096,7 +2110,7 @@ CFONTS=CFONTS.slice(0,5);if(!(ST.font<CFONTS.length))ST.font=0;
 /* ---------- picture card backgrounds (text-free art made in ChatGPT): the top and bottom ornaments keep their scale and the plain middle stretches, so one picture fits every card size ---------- */
 var CIMG={},CIP={n:'عاجي',a:'#f9f2e7',c:'#b49762',ink:'#1f2523',acc:'#143a30',sub:'#6a5a44'};
 /* [id, name, picture, palette, where the top ornament ends, where the bottom ornament starts] as fractions of the picture's height */
-var CIMGS=[['sadu','سدو','img/cards/sadu.jpg',{n:'صوف',a:'#f3e6cf',c:'#8e1f1f',ink:'#231a16',acc:'#8e1f1f',sub:'#6a5446'},.1,.8,null,1],['sahra','صحراء','img/cards/sahra.jpg',{n:'غروب',a:'#f6dfc2',c:'#b8823a',ink:'#2e2116',acc:'#9a5a30',sub:'#7a6452'},.17,.8],['najma','نجمة','img/cards/najma.jpg',{n:'عاجي',a:'#fbeedb',c:'#1f4e46',ink:'#1a2422',acc:'#1f5a4e',sub:'#5b6a66'},.25,.84],['iqtibas','اقتباس','img/cards/iqtibas.jpg',{n:'عاجي',a:'#f7ecd8',c:'#9b2c1f',ink:'#1d2230',acc:'#9b2c1f',sub:'#5d6577'},.24,.86],['andalus','أندلسي','img/cards/andalus.jpg',{n:'عاجي',a:'#fcf0da',c:'#a8822f',ink:'#22201a',acc:'#8a6a28',sub:'#6f6553'},.33,.9],['bahr','بحر','img/cards/bahr.jpg',{n:'شروق',a:'#fbe9cf',c:'#2b6a86',ink:'#1b2530',acc:'#245d78',sub:'#5f6a72'},.09,.67],['nakhla','نخلة','img/cards/nakhla.jpg',{n:'سعف',a:'#f8e9cc',c:'#6b7a34',ink:'#22251a',acc:'#5a6a2a',sub:'#6a6650'},.36,.88],['fanous','فانوس','img/cards/fanous.jpg',{n:'نحاسي',a:'#fbeccf',c:'#a87a26',ink:'#2a2216',acc:'#8a6420',sub:'#6f6553'},.32,.9],['tadhhib','تذهيب','img/cards/tadhhib.jpg',{n:'لازوردي',a:'#fbebcd',c:'#b08a3a',ink:'#1a2238',acc:'#243f7a',sub:'#5a6278'},.32,.9],['tafakkur','تفكّر','img/cards/tafakkur.jpg',{n:'ليلي',a:'#121c44',c:'#d9b46a',ink:'#f4efe2',acc:'#e0c07a',sub:'#a9b0c8'},.3,.86]];
+var CIMGS=[['sadu','سدو','img/cards/sadu.jpg',{n:'صوف',a:'#f3e6cf',c:'#8e1f1f',ink:'#231a16',acc:'#8e1f1f',sub:'#6a5446'},.1,.8,null,1],['sahra','صحراء','img/cards/sahra.jpg',{n:'غروب',a:'#f6dfc2',c:'#b8823a',ink:'#2e2116',acc:'#9a5a30',sub:'#7a6452'},.17,.8],['najma','نجمة','img/cards/najma.jpg',{n:'عاجي',a:'#fbeedb',c:'#1f4e46',ink:'#1a2422',acc:'#1f5a4e',sub:'#5b6a66'},.25,.84],['iqtibas','اقتباس','img/cards/iqtibas.jpg',{n:'عاجي',a:'#f7ecd8',c:'#9b2c1f',ink:'#1d2230',acc:'#9b2c1f',sub:'#5d6577'},.24,.86],['andalus','أندلسي','img/cards/andalus.jpg',{n:'عاجي',a:'#fcf0da',c:'#a8822f',ink:'#22201a',acc:'#8a6a28',sub:'#6f6553'},.33,.9],['bahr','بحر','img/cards/bahr.jpg',{n:'شروق',a:'#fbe9cf',c:'#2b6a86',ink:'#1b2530',acc:'#245d78',sub:'#5f6a72'},.09,.67],['nakhla','نخلة','img/cards/nakhla.jpg',{n:'سعف',a:'#f8e9cc',c:'#6b7a34',ink:'#22251a',acc:'#5a6a2a',sub:'#6a6650'},.36,.88],['fanous','فانوس','img/cards/fanous.jpg',{n:'نحاسي',a:'#fbeccf',c:'#a87a26',ink:'#2a2216',acc:'#8a6420',sub:'#6f6553'},.32,.9],['tadhhib','تذهيب','img/cards/tadhhib.jpg',{n:'لازوردي',a:'#fbebcd',c:'#b08a3a',ink:'#1a2238',acc:'#243f7a',sub:'#5a6278'},.32,.9],['tafakkur','تفكّر','img/cards/tafakkur.jpg',{n:'ليلي',a:'#121c44',c:'#d9b46a',ink:'#f4efe2',acc:'#e0c07a',sub:'#a9b0c8'},.3,.86],['kitab','كتاب','img/cards/kitab.jpg',{n:'ورق',a:'#f6ead6',c:'#8a2418',ink:'#231d18',acc:'#8a2418',sub:'#6a5a44'},.29,.88],['mizan','ميزان','img/cards/mizan.jpg',{n:'ورق',a:'#f6ead6',c:'#8a6420',ink:'#231d18',acc:'#8a6420',sub:'#6a5a44'},.29,.88],['bab','باب','img/cards/bab.jpg',{n:'ورق',a:'#f6ead6',c:'#7a4a26',ink:'#231d18',acc:'#7a4a26',sub:'#6a5a44'},.29,.88],['saa','ساعة','img/cards/saa.jpg',{n:'ورق',a:'#f6ead6',c:'#8a2418',ink:'#231d18',acc:'#8a2418',sub:'#6a5a44'},.29,.88],['tariq','طريق','img/cards/tariq.jpg',{n:'ورق',a:'#f6ead6',c:'#5a6a2a',ink:'#231d18',acc:'#5a6a2a',sub:'#6a5a44'},.29,.88],['masjid','مئذنة','img/cards/masjid.jpg',{n:'ورق',a:'#f6ead6',c:'#1f5a5e',ink:'#231d18',acc:'#1f5a5e',sub:'#6a5a44'},.29,.88],['matar','مطر','img/cards/matar.jpg',{n:'ورق',a:'#f6ead6',c:'#3f5f7a',ink:'#231d18',acc:'#3f5f7a',sub:'#6a5a44'},.29,.88],['dallah','دلة','img/cards/dallah.jpg',{n:'ورق',a:'#f6ead6',c:'#8a2418',ink:'#231d18',acc:'#8a2418',sub:'#6a5a44'},.29,.88],['khail','خيل','img/cards/khail.jpg',{n:'ورق',a:'#f6ead6',c:'#8a2418',ink:'#231d18',acc:'#8a2418',sub:'#6a5a44'},.29,.88],['shurouq','شروق','img/cards/shurouq.jpg',{n:'ورق',a:'#f6ead6',c:'#9a5a30',ink:'#231d18',acc:'#9a5a30',sub:'#6a5a44'},.29,.88],['saqr','صقر','img/cards/saqr.jpg',{n:'ورق',a:'#f6ead6',c:'#7a4a26',ink:'#231d18',acc:'#7a4a26',sub:'#6a5a44'},.29,.88],['ward','ورد','img/cards/ward.jpg',{n:'ورق',a:'#f6ead6',c:'#8a2a3a',ink:'#231d18',acc:'#8a2a3a',sub:'#6a5a44'},.29,.88]];
 function cimgLoad(){CIMGS.forEach(function(d){if(CIMG[d[0]])return;var im=new Image();im.onload=function(){THC={};if(ST.x&&$('#cardimg')){thumbs();redraw(true)}};im.src=d[2];CIMG[d[0]]=im})}
 CIMGS.forEach(function(d){var t=TPL.filter(function(t){return t.id===d[0]})[0];if(t){t.name=d[1];t.pals=[d[3]]}else TPL.push({id:d[0],name:d[1],pals:[d[3]]})});
 var _paintPremium=paintPremium;paintPremium=function(c,id,W,H,K){
@@ -2176,6 +2190,8 @@ function openStudio(id){
     thumbs();redraw();$('[data-act="close"]',o).focus();
   });
 }
+/* every card picture is fetched a few seconds after start, so the WhatsApp button can draw the suiting one at once */
+setTimeout(function(){try{cimgLoad()}catch(e){}},6000);
 var THC={};function thumbs(){cimgLoad();[].forEach.call(document.querySelectorAll('#ov canvas[data-th],.dstudio canvas[data-th]'),function(cv){var k=cv.dataset.th+'|'+(ST.pal[cv.dataset.th]||0)+'|'+ST.font;if(!THC[k]){var tmp=document.createElement('canvas');drawCard(tmp,{kind:ST.x.kind,text:'حكمة',note:''},cv.dataset.th,'post',{note:false,site:false,label:false,font:ST.font});var src=tmp;while(src.width>432){var h2=document.createElement('canvas');h2.width=Math.round(src.width/2);h2.height=Math.round(src.height/2);var hx=h2.getContext('2d');hx.imageSmoothingQuality='high';hx.drawImage(src,0,0,h2.width,h2.height);src=h2}var sm=document.createElement('canvas');sm.width=216;sm.height=270;var sx2=sm.getContext('2d');sx2.imageSmoothingQuality='high';sx2.drawImage(src,0,0,216,270);THC[k]=sm}cv.getContext('2d').drawImage(THC[k],0,0)})}
 function cardOpts(){return {note:ST.note,site:ST.site,label:ST.label,font:ST.font,scale:ST.scale,ink:ST.ink}}
 function redraw(soft){
