@@ -1609,12 +1609,13 @@ function pop(el,kind){if(RM||!el||!el.animate)return;var g=el.querySelector('svg
   else g.animate([{transform:'scale(1)'},{transform:'scale(1.38)',offset:.35},{transform:'scale(.92)',offset:.65},{transform:'scale(1)'}],{duration:460,easing:'ease-out'})}
 /* «تصفح»: one saying per screen, swipe up for the next; reads the same filtered list as the page under it */
 var REEL=null;
-function reelSlide(x,i,n){var fav=!!S.fav[x.id],L=x.text.length;
-  return '<section class="rsl'+(L>360?' l4':L>220?' l3':L>110?' l2':'')+'" data-i="'+i+'"><div class="rin"><div class="eyebrow">'+KIND[x.kind]+(x.topic?' · '+esc(x.topic):'')+'</div><span class="rstar" aria-hidden="true"><i></i><svg viewBox="0 0 28 16" fill="currentColor"><circle cx="14" cy="8" r="2.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="23" cy="8" r="1.2"/></svg><i></i></span><q>'+esc(x.text)+'</q>'+(x.note?'<div class="mean">'+esc(x.note)+'</div>':'')+'<div class="by">'+esc(father())+'</div></div>'
+function reelFit(e){var q=e.querySelector('q'),r=e.querySelector('.rin');if(!q||!r)return;var cs=getComputedStyle(e),av=e.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),f=parseFloat(getComputedStyle(q).fontSize),k=0;if(av<80)return;while(r.offsetHeight>av&&f>14&&k++<28){f*=.93;q.style.fontSize=f+'px';if(f<24)q.style.lineHeight='1.6'}}
+function reelSlide(x,i,n){var fav=!!S.fav[x.id],rt=String(x.text).replace(/\n\s*\n+/g,'\n'),L=rt.length+10*(rt.split('\n').length-1);
+  return '<section class="rsl'+(L>360?' l4':L>220?' l3':L>110?' l2':'')+'" data-i="'+i+'"><div class="rin"><div class="eyebrow">'+KIND[x.kind]+(x.topic?' · '+esc(x.topic):'')+'</div><span class="rstar" aria-hidden="true"><i></i><svg viewBox="0 0 28 16" fill="currentColor"><circle cx="14" cy="8" r="2.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="23" cy="8" r="1.2"/></svg><i></i></span><q>'+esc(rt)+'</q>'+(x.note?'<div class="mean">'+esc(x.note)+'</div>':'')+'<div class="by">'+esc(father())+'</div></div>'
    +'<div class="racts"><button class="rb wa" data-act="wacard" data-id="'+x.id+'" aria-label="إرسال في واتساب">'+ICO.wa+'</button><button class="rb" data-act="sheet" data-id="'+x.id+'" aria-haspopup="dialog" aria-label="مشاركة">'+NAVI.share+'</button>'+likeBtn(x.id,'rb')+'<button class="rb fav" data-act="fav" data-id="'+x.id+'" aria-pressed="'+fav+'" aria-label="حفظ في المفضلة">'+(fav?ICO.bmF:ICO.bm)+'</button></div>'
    +'<div class="rcount">'+nf(i+1)+' / '+nf(n)+'</div>'+(i===0?'<div class="rhint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>اسحب للأعلى</div>':'')+'</section>'}
 function reelMore(){var R=REEL;if(!R)return;var to=Math.min(R.L.length,R.n+8),h='';for(var i=R.n;i<to;i++)h+=reelSlide(R.L[i],i,R.L.length);R.n=to;R.box.insertAdjacentHTML('beforeend',h);
-  [].forEach.call(R.box.querySelectorAll('.rsl:not(.w)'),function(e){e.classList.add('w');R.io.observe(e)})}
+  [].forEach.call(R.box.querySelectorAll('.rsl:not(.w)'),function(e){e.classList.add('w');reelFit(e);R.io.observe(e)})}
 function openReel(){
   var L=visible();if(!L.length||REEL)return;
   var el=document.createElement('div');el.id='reel';el.setAttribute('role','dialog');el.setAttribute('aria-label','تصفح الشذرات');
