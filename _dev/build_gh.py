@@ -71,6 +71,7 @@ if os.path.isdir('fonts'): shutil.copytree('fonts',OUT+'/fonts',dirs_exist_ok=Tr
 if os.path.isdir('img'): shutil.copytree('img',OUT+'/img',dirs_exist_ok=True)
 shutil.copy('seed.js',OUT+'/seed.js')
 for f in MOREF: shutil.copy(f,OUT+'/'+f)
+if os.path.exists('review-held.json'): shutil.copy('review-held.json',OUT+'/review-held.json')
 if not os.path.exists(OUT+'/config.js'):
     open(OUT+'/config.js','w').write('''// بعد تجهيز Supabase ضع الرابط والمفتاح العام (anon) هنا. لا تضع مفتاح service_role أبدًا.
 window.HIKAM_CONFIG = {
