@@ -705,8 +705,8 @@ html.reeling,html.reeling body{overflow:hidden}
 .rsl{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 84px) 28px calc(env(safe-area-inset-bottom,0px) + 132px);text-align:center;box-sizing:border-box}
 .rsl .rin{max-width:640px;opacity:0;transform:translateY(26px) scale(.98);transition:opacity .55s ease .08s,transform .7s cubic-bezier(.2,.7,.2,1) .08s}
 .rsl.on .rin{opacity:1;transform:none}
-.rsl .eyebrow{font-family:"Reem Kufi",var(--f-ui,sans-serif);color:var(--gold);font-size:1rem;font-weight:600}
-.rsl .rstar{display:block;width:18px;height:18px;margin:14px auto 10px;color:var(--gold);opacity:.8}.rsl .rstar svg{width:100%;height:100%}
+.rsl .eyebrow{font-family:var(--f-say,"Amiri",serif);color:var(--gold);font-size:1.25rem;font-weight:400}
+.rsl .rstar{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 16px;color:var(--gold);opacity:.75}.rsl .rstar i{height:1px;width:74px;background:linear-gradient(to left,transparent,currentColor)}.rsl .rstar i:last-child{background:linear-gradient(to right,transparent,currentColor)}.rsl .rstar svg{width:28px;height:16px}
 .rsl q{display:block;quotes:none;font-family:var(--f-say,"Amiri",serif);font-weight:700;font-size:clamp(1.9rem,7.4vw,2.9rem);line-height:1.75;color:var(--ink);white-space:pre-line}
 .rsl.l2 q{font-size:clamp(1.55rem,6vw,2.3rem)}.rsl.l3 q{font-size:clamp(1.25rem,4.8vw,1.8rem);line-height:1.8}.rsl.l4 q{font-size:clamp(1.05rem,4vw,1.4rem);line-height:1.85}
 .rsl .mean{margin-top:12px;color:var(--muted);font-size:1rem}
@@ -1605,7 +1605,7 @@ function pop(el,kind){if(RM||!el||!el.animate)return;var g=el.querySelector('svg
 /* «تصفح»: one saying per screen, swipe up for the next; reads the same filtered list as the page under it */
 var REEL=null;
 function reelSlide(x,i,n){var fav=!!S.fav[x.id],L=x.text.length;
-  return '<section class="rsl'+(L>360?' l4':L>220?' l3':L>110?' l2':'')+'" data-i="'+i+'"><div class="rin"><div class="eyebrow">'+KIND[x.kind]+(x.topic?' · '+esc(x.topic):'')+'</div><span class="rstar" aria-hidden="true">'+ICO.star+'</span><q>'+esc(x.text)+'</q>'+(x.note?'<div class="mean">'+esc(x.note)+'</div>':'')+'<div class="by">'+esc(father())+'</div></div>'
+  return '<section class="rsl'+(L>360?' l4':L>220?' l3':L>110?' l2':'')+'" data-i="'+i+'"><div class="rin"><div class="eyebrow">'+KIND[x.kind]+(x.topic?' · '+esc(x.topic):'')+'</div><span class="rstar" aria-hidden="true"><i></i><svg viewBox="0 0 28 16" fill="currentColor"><circle cx="14" cy="8" r="2.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="23" cy="8" r="1.2"/></svg><i></i></span><q>'+esc(x.text)+'</q>'+(x.note?'<div class="mean">'+esc(x.note)+'</div>':'')+'<div class="by">'+esc(father())+'</div></div>'
    +'<div class="racts"><button class="rb wa" data-act="wacard" data-id="'+x.id+'" aria-label="إرسال في واتساب">'+ICO.wa+'</button><button class="rb" data-act="sheet" data-id="'+x.id+'" aria-haspopup="dialog" aria-label="مشاركة">'+NAVI.share+'</button>'+likeBtn(x.id,'rb')+'<button class="rb fav" data-act="fav" data-id="'+x.id+'" aria-pressed="'+fav+'" aria-label="حفظ في المفضلة">'+(fav?ICO.bmF:ICO.bm)+'</button></div>'
    +'<div class="rcount">'+nf(i+1)+' / '+nf(n)+'</div>'+(i===0?'<div class="rhint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>اسحب للأعلى</div>':'')+'</section>'}
 function reelMore(){var R=REEL;if(!R)return;var to=Math.min(R.L.length,R.n+8),h='';for(var i=R.n;i<to;i++)h+=reelSlide(R.L[i],i,R.L.length);R.n=to;R.box.insertAdjacentHTML('beforeend',h);
