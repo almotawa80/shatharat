@@ -708,7 +708,7 @@ html.vfwd::view-transition-old(root){animation:vfo .3s ease both;z-index:1}html.
 html.vshrink::view-transition-old(root){animation:vfo .3s ease both}html.vshrink::view-transition-new(root){animation:vbn .3s ease both}
 html.vshrink::view-transition-group(sayc){animation-duration:.46s;z-index:3}
 @keyframes vprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.votd{touch-action:pan-y}.votd .vprog{position:absolute;bottom:0;inset-inline:0;height:2px;background:var(--vg,var(--gold));opacity:.45;transform:scaleX(0);transform-origin:right center}
+.votd{touch-action:pan-y}.vnav{position:absolute;top:50%;width:30px;height:44px;margin-top:-34px;border:0;background:none;color:var(--vg,var(--gold));opacity:.6;padding:0;display:grid;place-items:center;cursor:pointer;z-index:2}.vnav svg{width:22px;height:22px}.vnav.r{right:2px}.vnav.l{left:2px}.vnav:active{opacity:1;transform:scale(.9)}@media(hover:hover){.vnav:hover{opacity:1}}.votd .vprog{position:absolute;bottom:0;inset-inline:0;height:2px;background:var(--vg,var(--gold));opacity:.45;transform:scaleX(0);transform-origin:right center}
 .votd.auto .vprog{animation:vprog 10s linear both}.vprog{display:none}
 @media (prefers-reduced-motion:reduce){.votd .vprog{display:none}}
 .flash:not(.fcard)>.star8{display:none}
@@ -1168,7 +1168,7 @@ function votdHtml(){
   var v=S.rnd?byId(S.rnd):ofDay();if(!v)return '';
   return '<section class="votd" aria-label="حكمة اليوم"><span class="star8 a" aria-hidden="true">'+ICO.star+'</span><span class="star8 b" aria-hidden="true">'+ICO.star+'</span><span class="star8 c" aria-hidden="true">'+ICO.star+'</span><span class="star8 d" aria-hidden="true">'+ICO.star+'</span>'
    +'<div class="eyebrow"><b>'+(S.rnd?KIND[v.kind]+' مختارة':KIND[v.kind]+' اليوم').replace('مثل مختارة','مثل مختار').replace('لطيفة مختارة','لطيفة مختارة')+'</b></div><q>'+esc(v.text)+'</q><div class="by">'+esc(father())+'</div>'
-   +'<div class="acts ifacts vacts"><button class="btn wa" data-act="wacard" data-id="'+v.id+'" aria-label="مشاركة في واتساب" title="واتساب">'+ICO.wa+'</button><button class="btn primary" data-act="sheet" data-id="'+v.id+'" aria-label="مشاركة: بطاقة أو نسخ أو رابط" title="مشاركة">'+NAVI.share+'</button>'+likeBtn(v.id,'btn ghost')+'<button class="btn ghost ffav" data-act="fav" data-id="'+v.id+'" aria-pressed="'+!!S.fav[v.id]+'" aria-label="حفظ في المفضلة">'+(S.fav[v.id]?ICO.bmF:ICO.bm)+'</button><button class="btn ghost" data-act="rand" aria-label="حكمة أخرى" title="حكمة أخرى">'+ICO.dice+'</button></div><i class="vprog" aria-hidden="true"></i></section>';
+   +'<div class="acts ifacts vacts"><button class="btn wa" data-act="wacard" data-id="'+v.id+'" aria-label="مشاركة في واتساب" title="واتساب">'+ICO.wa+'</button><button class="btn primary" data-act="sheet" data-id="'+v.id+'" aria-label="مشاركة: بطاقة أو نسخ أو رابط" title="مشاركة">'+NAVI.share+'</button>'+likeBtn(v.id,'btn ghost')+'<button class="btn ghost ffav" data-act="fav" data-id="'+v.id+'" aria-pressed="'+!!S.fav[v.id]+'" aria-label="حفظ في المفضلة">'+(S.fav[v.id]?ICO.bmF:ICO.bm)+'</button><button class="btn ghost" data-act="rand" aria-label="حكمة أخرى" title="حكمة أخرى">'+ICO.dice+'</button></div><button class="vnav r" data-act="vnav" data-v="1" aria-label="حكمة أخرى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="vnav l" data-act="vnav" data-v="-1" aria-label="حكمة أخرى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="vprog" aria-hidden="true"></i></section>';
 }
 /* the saying-of-the-day card: swipe it away for another saying, and it changes by itself every few seconds while nobody touches it */
 var VOTD_MS=10000,VT={busy:0,touch:0,timer:0};
@@ -1182,8 +1182,10 @@ function votdSwap(side,soft){
   a.onfinish=a.oncancel=function(){var n=put();VT.busy=0;if(!n)return;
     n.animate(soft?[{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateX('+(-side*w*.35)+'px) scale(.96)'},{opacity:1,transform:'none'}],{duration:soft?520:380,easing:'cubic-bezier(.2,.7,.2,1)'});votdArm()};
 }
+/* one gentle tilt on the very first visit shows that the card can be swiped; never again after that */
+function votdNudge(){if(RM||LS.get('hikam-vnudge',0)||votdNudge.b)return;votdNudge.b=1;setTimeout(function(){var el=$('.hero .votd');if(!el||!el.animate||S.view!=='home'||VT.busy||window.scrollY>200){votdNudge.b=0;return}LS.set('hikam-vnudge',1);el.animate([{transform:'none'},{transform:'translateX(16px) rotate(.8deg)'},{transform:'translateX(-16px) rotate(-.8deg)'},{transform:'none'}],{duration:900,easing:'ease-in-out'})},1800)}
 var VOTD_AUTO=false; /* the author asked for a still card that only changes by swipe (2026-12-15) */
-function votdArm(){clearTimeout(VT.timer);if(RM||!VOTD_AUTO)return;var el=$('.hero .votd');if(el){el.classList.remove('auto');void el.offsetWidth;el.classList.add('auto')}
+function votdArm(){clearTimeout(VT.timer);votdNudge();if(RM||!VOTD_AUTO)return;var el=$('.hero .votd');if(el){el.classList.remove('auto');void el.offsetWidth;el.classList.add('auto')}
   VT.timer=setTimeout(function(){var e=$('.hero .votd'),r=e&&e.getBoundingClientRect();
     if(S.view==='home'&&e&&!document.hidden&&!$('#ov')&&!REEL&&!S.q&&Date.now()-VT.touch>2500&&r.bottom>120&&r.top<window.innerHeight-120)votdSwap(-1,true);else votdArm()},VOTD_MS)}
 (function(){var sx=0,sy=0,el=null,drag=0;
@@ -2830,6 +2832,7 @@ document.addEventListener('click',function(e){
    case 'trrest':adm('restore',{id:id}).then(function(j){var it=(j&&j.data)||GONE[id];if(it&&!byId(id))S.items.push(clean(it));delete GONE[id];if(ATR&&ATR.trash)ATR.trash=ATR.trash.filter(function(r){return r.id!==id});ALOG=null;render.keep=true;render();toast(it?'استُرجعت الشذرة':'استُرجعت، وتظهر بعد إعادة فتح الصفحة')},function(){toast('تعذر الاسترجاع')});break;
    case 'rvback':revMark(+el.dataset.i,0);render.keep=true;render();toast('رجعت إلى قائمة المراجعة');break;
    case 'zoom':zoomOpen();break;
+   case 'vnav':votdSwap(+el.dataset.v);break;
    case 'rpk':$$('[data-act=rpk]').forEach(function(b){b.setAttribute('aria-pressed',b===el)});break;
    case 'rpsend':(function(){var k=$('[data-act=rpk][aria-pressed=true]'),n=$('#rp-note');el.disabled=true;
      fetch(LIKES+'/report',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({sid:id,kind:k?k.dataset.v:'other',note:n?n.value.trim():''})}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){if(!j||j.error)throw j;closeStudio();toast('وصل بلاغك، شكرًا لك')}).catch(function(){el.disabled=false;toast('تعذر الإرسال، حاول لاحقًا')})})();break;
