@@ -84,7 +84,7 @@ export default {
         const s = await env.DB.prepare('SELECT k, v FROM settings').all();
         const settings = {};
         for (const row of s.results) settings[row.k] = row.v;
-        const edits = e.results.map(row => ({ id: row.id, op: row.op, data: row.data ? JSON.parse(row.data) : null }));
+        const edits = e.results.map(row => ({ id: row.id, op: row.op, data: row.op === 'set' && row.data ? JSON.parse(row.data) : null }));
         return json(req, { edits, settings }, 200, { 'Cache-Control': 'no-cache' });
       }
       if (req.method === 'POST' && path === '/hit') {
@@ -125,6 +125,7 @@ export default {
         if (auth !== 'ok') return json(req, { error: 'auth' }, 401);
         const now = Math.floor(Date.now() / 1000);
         if (path === '/admin/login') return json(req, { ok: true });
+        const log = (act, sid, txt) => env.DB.prepare('INSERT INTO log (ts, act, sid, txt) VALUES (?, ?, ?, ?)').bind(now, act, str(sid, 30), str(txt, 140));
         if (path === '/admin/save') {
           const items = Array.isArray(b.items) ? b.items.slice(0, 500) : [];
           const stmts = [];
@@ -134,14 +135,46 @@ export default {
             const d = { id, text, kind: KINDS.includes(x.kind) ? x.kind : 'hikma', topic: str(x.topic, 100), note: str(x.note, 1500), created: +x.created || now * 1000 };
             stmts.push(env.DB.prepare('INSERT OR REPLACE INTO edits (id, op, data, ts) VALUES (?, ?, ?, ?)').bind(id, 'set', JSON.stringify(d), now));
           }
-          if (stmts.length) await env.DB.batch(stmts);
+          if (stmts.length) {
+            if (items.length <= 5) for (const x of items) stmts.push(log(b.isNew ? 'add' : 'set', x.id, x.text));
+            else stmts.push(log('batch', '', String(items.length)));
+            await env.DB.batch(stmts);
+          }
           return json(req, { ok: true, saved: stmts.length });
         }
         if (path === '/admin/delete') {
           const id = str(b.id, 30);
           if (!SID.test(id)) return json(req, { error: 'bad id' }, 400);
-          await env.DB.prepare('INSERT OR REPLACE INTO edits (id, op, data, ts) VALUES (?, ?, ?, ?)').bind(id, 'del', null, now).run();
+          const it = b.item && typeof b.item === 'object' ? b.item : null;
+          const d = it && str(it.text, 4000) ? JSON.stringify({ id, text: str(it.text, 4000), kind: KINDS.includes(it.kind) ? it.kind : 'hikma', topic: str(it.topic, 100), note: str(it.note, 1500), created: +it.created || now * 1000 }) : null;
+          await env.DB.batch([
+            env.DB.prepare('INSERT OR REPLACE INTO edits (id, op, data, ts) VALUES (?, ?, ?, ?)').bind(id, 'del', d, now),
+            log('del', id, it ? it.text : ''),
+          ]);
           return json(req, { ok: true });
+        }
+        if (path === '/admin/trash') {
+          const r = await env.DB.prepare("SELECT id, data, ts FROM edits WHERE op = 'del' ORDER BY ts DESC LIMIT 300").all();
+          return json(req, { trash: r.results.map(row => ({ id: row.id, ts: row.ts, data: row.data ? JSON.parse(row.data) : null })) });
+        }
+        if (path === '/admin/restore') {
+          const id = str(b.id, 30);
+          if (!SID.test(id)) return json(req, { error: 'bad id' }, 400);
+          const row = await env.DB.prepare("SELECT data FROM edits WHERE id = ? AND op = 'del'").bind(id).first();
+          if (!row) return json(req, { error: 'not found' }, 404);
+          const st = row.data ? env.DB.prepare("UPDATE edits SET op = 'set', ts = ? WHERE id = ?").bind(now, id) : env.DB.prepare('DELETE FROM edits WHERE id = ?').bind(id);
+          await env.DB.batch([st, log('restore', id, row.data ? JSON.parse(row.data).text : '')]);
+          return json(req, { ok: true, data: row.data ? JSON.parse(row.data) : null });
+        }
+        if (path === '/admin/log') {
+          const r = await env.DB.prepare('SELECT id, ts, act, sid, txt FROM log ORDER BY id DESC LIMIT 120').all();
+          return json(req, { log: r.results });
+        }
+        if (path === '/admin/export') {
+          const e = await env.DB.prepare('SELECT id, op, data, ts FROM edits').all();
+          const s2 = await env.DB.prepare('SELECT k, v FROM settings').all();
+          const rv = await env.DB.prepare('SELECT i, v FROM revs').all();
+          return json(req, { edits: e.results, settings: s2.results, revs: rv.results, at: now });
         }
         if (path === '/admin/stats') {
           const nowMs = Date.now(), d0 = dayOf(nowMs), d7 = dayOf(nowMs - 6 * 864e5), d30 = dayOf(nowMs - 29 * 864e5), d14 = dayOf(nowMs - 13 * 864e5);
@@ -149,6 +182,8 @@ export default {
           const tot = 'SELECT COUNT(*) AS v, COALESCE(SUM(views),0) AS p, COALESCE(SUM(secs),0) AS s FROM hits WHERE day >= ?';
           const r = await env.DB.batch([
             q(tot, d0), q(tot, d7), q(tot, d30),
+            q(tot + ' AND day < ?', d14, d7),
+            q("SELECT v AS k, SUM(n) AS n FROM events WHERE day >= ? AND k = 'say' GROUP BY v ORDER BY n DESC LIMIT 1", d7),
             q('SELECT day, COUNT(*) AS v, COALESCE(SUM(views),0) AS p FROM hits WHERE day >= ? GROUP BY day ORDER BY day', d14),
             q('SELECT cc AS k, COUNT(*) AS n FROM hits WHERE day >= ? GROUP BY cc ORDER BY n DESC LIMIT 8', d30),
             q('SELECT ref AS k, COUNT(*) AS n FROM hits WHERE day >= ? GROUP BY ref ORDER BY n DESC LIMIT 8', d30),
@@ -164,7 +199,7 @@ export default {
             q('SELECT MIN(day) AS d FROM hits'),
           ]);
           const R = (i) => r[i].results, F = (i) => r[i].results[0] || {};
-          return json(req, { today: F(0), week: F(1), month: F(2), days: R(3), cc: R(4), ref: R(5), dev: R(6), pwa: F(7).n || 0, users: F(8).u || 0, back: F(8).back || 0, say: R(9), topic: R(10), share: R(11), q: R(12), q0: R(13), reports: F(14).n || 0, since: F(15).d || null });
+          return json(req, { today: F(0), week: F(1), month: F(2), prev: F(3), say7: F(4), days: R(5), cc: R(6), ref: R(7), dev: R(8), pwa: F(9).n || 0, users: F(10).u || 0, back: F(10).back || 0, say: R(11), topic: R(12), share: R(13), q: R(14), q0: R(15), reports: F(16).n || 0, since: F(17).d || null });
         }
         if (path === '/admin/reports') {
           const r = await env.DB.prepare("SELECT id, sid, kind, note, ts, st FROM reports WHERE st = 'new' ORDER BY ts DESC LIMIT 200").all();
@@ -192,9 +227,10 @@ export default {
         }
         if (path === '/admin/settings') {
           const st = b.settings || {};
-          for (const k of ['site', 'father', 'tagline']) {
-            if (st[k] !== undefined) await env.DB.prepare('INSERT OR REPLACE INTO settings (k, v) VALUES (?, ?)').bind(k, str(st[k], 200)).run();
+          for (const k of ['site', 'father', 'tagline', 'votd']) {
+            if (st[k] !== undefined) await env.DB.prepare('INSERT OR REPLACE INTO settings (k, v) VALUES (?, ?)').bind(k, str(st[k], k === 'votd' ? 6000 : 200)).run();
           }
+          await log('settings', '', Object.keys(st).join(' ')).run();
           return json(req, { ok: true });
         }
       }
