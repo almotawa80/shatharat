@@ -1186,8 +1186,7 @@ function bbar(){
   var b=function(act,v,ic,l){var on=curTab()===v;return '<button data-act="'+act+'" aria-pressed="'+on+'"'+(on?' aria-current="page"':'')+'>'+ic+l+'</button>'};
   var hl='<button class="hl" data-act="goflash" aria-pressed="'+(S.view==='flash')+'"'+(S.view==='flash'?' aria-current="page"':'')+'><span>'+FSHIN+'</span>شذرة</button>';
   return '<nav class="bbar" aria-label="التنقل"><span class="lens" aria-hidden="true"></span>'+b('top','home',NAVI.home,'الرئيسية')+b('gotopics','topics',NAVI.grid,'المواضيع')+hl
-   +b('godesign','design',NAVI.design,'صمّم')+b('gofav','fav',NAVI.bm,'مفضلتي')
-   +(S.canEdit?'<button class="plus" data-act="add" aria-label="إضافة حكمة">'+NAVI.plus+'إضافة</button>':'')+'</nav>';
+   +b('godesign','design',NAVI.design,'صمّم')+b('gofav','fav',NAVI.bm,'مفضلتي')+'</nav>';
 }
 function sortSel(){return '<select id="sort" aria-label="الترتيب" style="width:auto">'+[['day','مختارات اليوم']].concat([['new','ترتيب الكتاب'],['old','من آخر الكتاب'],['short','الأقصر أولًا'],['az','أبجدي'],['rand','عشوائي']].concat(LIKES?[['top','الأكثر إعجابًا']]:[])).map(function(o){return '<option value="'+o[0]+'"'+(S.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
 function resumeHtml(){var l=LS.get('hikam-last',null),x=l&&l.id&&byId(l.id);if(!x||S.q)return '';var o=ofDay();if(o&&o.id===x.id)return '';
