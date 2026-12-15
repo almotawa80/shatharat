@@ -203,7 +203,7 @@ mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;bor
 .rvk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:.9rem}.rvk .ib{margin-inline-start:auto;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}.rvn{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
 .rvc textarea{width:100%;box-sizing:border-box;font-family:var(--f-say);font-weight:700;font-size:1.3rem;line-height:1.8;text-align:center;border:1px dashed var(--line);border-radius:14px;padding:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .rvm{display:grid;grid-template-columns:auto 1fr;gap:8px}.rvm select{min-width:0;font:inherit;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.rva{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rva .btn{justify-content:center;padding-block:13px;font-weight:600}.btn.rvok{display:flex;width:100%;box-sizing:border-box;justify-content:center;margin-top:10px;padding-block:18px;font-size:1.15rem;font-weight:700;background:var(--wa);color:#fff;border-color:var(--wa);border-radius:16px}
+.rva{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin-top:12px}.rvc{touch-action:pan-y}.rva .btn{width:auto;padding:14px 0;font-weight:700;font-size:1.05rem;border-radius:14px;border-width:1.5px}.rva .btn.danger{background:#9a2b1c;border-color:#9a2b1c;color:#fff}.rva .btn.ghost{background:color-mix(in srgb,var(--ink) 14%,var(--surface));border-color:color-mix(in srgb,var(--ink) 40%,transparent);color:var(--ink)}.rva .btn{justify-content:center;padding-block:13px;font-weight:600}.rva .btn.rvok{background:var(--wa);color:#fff;border-color:var(--wa)}
 .rvs{display:flex;justify-content:center;gap:10px;margin:12px 0 4px}
 .abdg{position:absolute;top:5px;inset-inline-start:calc(50% + 6px);background:var(--madder);color:var(--on-acc);font-size:.66rem;font-weight:600;border-radius:9px;padding:1px 5px;text-decoration:none;line-height:1.3}
 .asts.t3{grid-template-columns:repeat(3,1fr)}.ast.c{text-align:center;padding:12px 6px}.ast.c b{font-size:1.35rem}.ast.c small{display:block;font-size:.82rem}
@@ -1453,8 +1453,8 @@ function admReview(){
    +'<textarea id="rv-text" rows="'+Math.min(9,Math.max(3,Math.ceil(r[0].length/38)))+'">'+esc(r[0])+'</textarea>'
    +(ex?'<p class="adup">'+(ex[1]===1?'موجودة في الموقع: ':'تشبه شذرة في الموقع: ')+'«'+esc(ex[0].text.slice(0,120))+'»</p>':'')
    +'<div class="rvm"><select id="rv-kind" aria-label="النوع">'+kindOpts(LS.get('hikam-rvkind','hikma'))+'</select><select id="rv-topic" aria-label="الموضوع"><option value="">اختر الموضوع</option>'+topicsAll().map(function(t){return '<option'+(LS.get('hikam-rvtopic','')===t[0]?' selected':'')+'>'+esc(t[0])+'</option>'}).join('')+'</select></div></div>'
-   +'<div class="rva"><button class="btn ghost" data-act="rvskip">تخطَّ</button><button class="btn danger" data-act="rvno" data-i="'+i+'">رفض</button></div>'
-   +'<button class="btn rvok" data-act="rvok" data-i="'+i+'">قبول ونشر</button>'
+   +'<div class="rva"><button class="btn ghost" data-act="rvskip">تخطَّ</button><button class="btn rvok" data-act="rvok" data-i="'+i+'">قبول ونشر</button><button class="btn danger" data-act="rvno" data-i="'+i+'">رفض</button></div>'
+   +('ontouchstart' in window?'<p class="hint" style="text-align:center;margin:8px 0 0">اسحب البطاقة يمينًا للتالية ويسارًا للسابقة</p>':'')
    +(dn?'<div class="rvs"><button class="ib" data-act="rvundo">تراجع عن آخر قرار</button></div>':'')
    +'<p class="hint">عدّل النص في المربع إن احتاج ثم اقبل. المقبولة تُنشر فورًا، والمرفوضة تُخفى من هذه القائمة على هذا الجهاز.</p>';
   return h;
@@ -1476,6 +1476,11 @@ function revFix(t,sus){
   (sus||[]).forEach(function(x){if(x[1])t=t.replace(revWre(x[0]),function(a,b){return b+x[1]})});
   return t.replace(/[ \t]+([.،؛:!؟])/g,'$1').replace(/([.،؛:!؟])(?=[\u0621-\u064a])/g,'$1 ').replace(/[ \t]{2,}/g,' ');
 }
+(function(){var el=null,sx=0,sy=0,dx=0,lock=0;
+ document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('.rvc');if(!c||e.touches.length>1||e.target.closest('select,.rvhl,.rvk')){el=null;return}el=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;lock=0;el.style.transition='none'},{passive:true});
+ document.addEventListener('touchmove',function(e){if(!el)return;var x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(!lock){if(Math.abs(x)<12&&Math.abs(y)<12)return;lock=Math.abs(x)>Math.abs(y)*1.4?1:2}if(lock!==1)return;dx=x;if(e.cancelable)e.preventDefault();el.style.transform='translateX('+dx+'px) rotate('+dx/40+'deg)';el.style.opacity=Math.max(.35,1-Math.abs(dx)/420)},{passive:false});
+ document.addEventListener('touchend',function(){if(!el)return;var c=el;el=null;if(lock===1&&Math.abs(dx)>80){var L=revLeft().length,d=dx>0?1:-1;c.style.transition='transform .2s,opacity .2s';c.style.transform='translateX('+(d*window.innerWidth)+'px)';c.style.opacity=0;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(function(){S.rvs=L?(((S.rvs||0)+d)%L+L)%L:0;render.keep=true;render()},190)}else{c.style.transition='transform .2s,opacity .2s';c.style.transform='';c.style.opacity=''}});
+})();
 function revMark(i,v){var d=revDone();if(v)d[i]=v;else delete d[i];LS.set('hikam-rev',d);LS.set('hikam-revlast',v?i:-1);if(apiOn())adm('rev',{i:i,v:v||''}).catch(function(){})}
 function admMore(){
   admRepLoad();
@@ -1746,7 +1751,7 @@ function lens(){
    un=document.createElement('div');un.id='under';un.setAttribute('aria-hidden','true');var tmp=document.createElement('div');tmp.innerHTML=html;var tb=tmp.querySelector('.topbar'),top='';if(tb&&(p.y||0)>0){top='<div class="utop">'+tb.outerHTML+'</div>'}
    un.innerHTML='<div class="uin" style="transform:translateY('+(-(p.y||0))+'px)">'+html+'</div>'+top+'<div class="ushade"></div>';
    [].forEach.call(document.querySelectorAll('#under'),function(e){e.remove()});document.body.insertBefore(un,document.body.firstChild);sh=$('.ushade',un)}
- function blocked(t){if(!t.closest)return true;if(t.closest('.flash.swipe,input,textarea,select,.bbar,#ov,#wel,.mpanel,.studio'))return true;
+ function blocked(t){if(!t.closest)return true;if(t.closest('.flash.swipe,.rvc,input,textarea,select,.bbar,#ov,#wel,.mpanel,.studio'))return true;
    for(var e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){var o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false}
  document.addEventListener('touchstart',function(e){if(busy||S.view==='home'||$('#ov')||e.touches.length>1||blocked(e.target))return;
    on=1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;lock=0;app=$('#app');W=window.innerWidth},{passive:true});
@@ -2677,7 +2682,7 @@ document.addEventListener('click',function(e){
    case 'addm':S.addm=el.dataset.v;render.keep=true;render();break;
    case 'rvf':S.rvf=el.dataset.v;S.rvs=0;render.keep=true;render();break;
    case 'rvfix':var rL=revLeft(),rI=rL[S.rvs||0],rT=$('#rv-text');if(rT&&REV[rI]){rT.value=revFix(rT.value,REV[rI][2]);$('#rv-hl').innerHTML=revHl(rT.value,(REV[rI][2]||[]).filter(function(x){return !x[1]}),0);toast('صُحِّح المظلل، راجعه ثم اقبل')}break;
-   case 'rvskip':S.rvs=(S.rvs||0)+1;render.keep=true;render();break;
+   case 'rvskip':S.rvs=(S.rvs||0)+1;window.scrollTo(0,0);render.keep=true;render();break;
    case 'rvundo':var rl=LS.get('hikam-revlast',-1);if(rl>=0){revMark(rl,0);S.rvs=0;S.rvf='';render.keep=true;render();toast('رجعت الشذرة إلى القائمة')}else toast('لا يوجد قرار للتراجع عنه');break;
    case 'rvno':revMark(+el.dataset.i,'r');render.keep=true;render();break;
    case 'rvok':(function(){var t=$('#rv-text').value.trim(),tp=$('#rv-topic').value,kd=$('#rv-kind').value,ri=+el.dataset.i;if(norm(t).length<3){toast('النص فارغ');return}if(!tp){toast('اختر الموضوع أولًا');return}
