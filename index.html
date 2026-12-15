@@ -709,7 +709,7 @@ html.vshrink::view-transition-old(root){animation:vfo .3s ease both}html.vshrink
 html.vshrink::view-transition-group(sayc){animation-duration:.46s;z-index:3}
 @keyframes vprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .votd{touch-action:pan-y}.votd .vprog{position:absolute;bottom:0;inset-inline:0;height:2px;background:var(--vg,var(--gold));opacity:.45;transform:scaleX(0);transform-origin:right center}
-.votd.auto .vprog{animation:vprog 10s linear both}
+.votd.auto .vprog{animation:vprog 10s linear both}.vprog{display:none}
 @media (prefers-reduced-motion:reduce){.votd .vprog{display:none}}
 .flash:not(.fcard)>.star8{display:none}
 .ttools{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.ttools .tq{flex:1 1 180px;min-width:0}.ttools select{height:40px}.ttools .reelb{padding:0 10px}
@@ -1182,7 +1182,8 @@ function votdSwap(side,soft){
   a.onfinish=a.oncancel=function(){var n=put();VT.busy=0;if(!n)return;
     n.animate(soft?[{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateX('+(-side*w*.35)+'px) scale(.96)'},{opacity:1,transform:'none'}],{duration:soft?520:380,easing:'cubic-bezier(.2,.7,.2,1)'});votdArm()};
 }
-function votdArm(){clearTimeout(VT.timer);if(RM)return;var el=$('.hero .votd');if(el){el.classList.remove('auto');void el.offsetWidth;el.classList.add('auto')}
+var VOTD_AUTO=false; /* the author asked for a still card that only changes by swipe (2026-12-15) */
+function votdArm(){clearTimeout(VT.timer);if(RM||!VOTD_AUTO)return;var el=$('.hero .votd');if(el){el.classList.remove('auto');void el.offsetWidth;el.classList.add('auto')}
   VT.timer=setTimeout(function(){var e=$('.hero .votd'),r=e&&e.getBoundingClientRect();
     if(S.view==='home'&&e&&!document.hidden&&!$('#ov')&&!REEL&&!S.q&&Date.now()-VT.touch>2500&&r.bottom>120&&r.top<window.innerHeight-120)votdSwap(-1,true);else votdArm()},VOTD_MS)}
 (function(){var sx=0,sy=0,el=null,drag=0;
